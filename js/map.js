@@ -1,6 +1,7 @@
-// Interactive kingdom map: a painted map image (assets/map/kingdom_map.jpg)
-// with clickable SVG overlays. Coordinates are pixels of the original
-// 1264x848 painting; zoom/pan works by animating the SVG viewBox.
+// Interactive kingdom map: a painted map image (assets/map/realm_map.jpg, 3600x2400)
+// with clickable SVG overlays. Map units are 1800x1200; the original 1264x848
+// painting sits in the south-west (shifted down by 352), the five new lands ring
+// it to the north and east. Zoom/pan works by animating the SVG viewBox.
 
 import { TERRAIN_DEFS, NOBLE_HOUSES, SEASONS } from './data.js';
 import { attitudeLabel, decreeList, decreeAvailable, canAffordDecree, issueDecree, interpolate } from './engine.js';
@@ -9,11 +10,14 @@ import {
   caravanFee, canSend, sendCaravan, sellAtHome, buyAtHome, convertFood, loadText,
 } from './trade.js';
 import { esc } from './ui.js';
+import { REGION, CROWN_BANNER } from './regions.js';
+import { bannerSVG } from './heraldry.js';
+import { landSummary, SITUATIONS, activeSituations, situationText } from './economy.js';
 
-const W = 1264;
-const H = 848;
-const MIN_VIEW_W = 430;
-const MAP_IMAGE = 'assets/map/kingdom_map.jpg';
+const W = 1800;
+const H = 1200;
+const MIN_VIEW_W = 520;
+const MAP_IMAGE = 'assets/map/realm_map.jpg';
 
 // ---------- geography (traced from the painting) ----------
 
@@ -22,64 +26,108 @@ const PROVINCES = {
     label: 'Pobřežní Mark',
     subtitle: 'Přímořské marky',
     color: '#7f9097',
-    points: [[60, 20], [330, 20], [340, 100], [430, 195], [480, 250], [485, 330], [470, 410], [430, 470], [360, 520], [345, 560], [340, 640], [330, 715], [270, 700], [235, 675], [197, 655], [185, 610], [200, 580], [235, 540], [265, 470], [285, 420], [280, 395], [290, 355], [265, 340], [200, 280], [170, 240], [125, 175], [95, 120]],
-    labelAt: [262, 238], smokeAt: [345, 372], garrisonAt: [400, 300],
+    points: [[60, 372], [330, 372], [340, 452], [430, 547], [480, 602], [485, 682], [470, 762], [430, 822], [360, 872], [345, 912], [340, 992], [330, 1067], [270, 1052], [235, 1027], [197, 1007], [185, 962], [200, 932], [235, 892], [265, 822], [285, 772], [280, 747], [290, 707], [265, 692], [200, 632], [170, 592], [125, 527], [95, 472]],
+    labelAt: [262, 590], smokeAt: [345, 724], garrisonAt: [400, 652],
     text: 'Větrné pobřeží s jediným námořním přístavem. Kupci sem přivážejí sůl, víno a zprávy z ciziny — a s nimi i cizí nemoci.',
   },
   'zelezny-hreben': {
     label: 'Železný Hřeben',
     subtitle: 'Hornické panství',
     color: '#8c8378',
-    points: [[330, 20], [600, 25], [760, 40], [900, 65], [935, 110], [930, 170], [870, 200], [800, 205], [700, 205], [640, 205], [560, 200], [480, 200], [430, 195], [340, 100]],
-    labelAt: [790, 168], smokeAt: [660, 140], garrisonAt: [540, 150],
+    points: [[330, 372], [600, 377], [760, 392], [900, 417], [935, 462], [930, 522], [870, 552], [800, 557], [700, 557], [640, 557], [560, 552], [480, 552], [430, 547], [340, 452]],
+    labelAt: [790, 520], smokeAt: [660, 492], garrisonAt: [540, 502],
     text: 'Horský hřbet bohatý na železnou rudu. Odsud pochází železo pro meče královského vojska. Horníci jsou hrdí a snadno se bouří.',
   },
   'sokoli-hvozd': {
     label: 'Sokolí Hvozd',
     subtitle: 'Hraniční prales',
     color: '#6f7f55',
-    points: [[930, 170], [1000, 185], [1060, 222], [1110, 268], [1170, 320], [1200, 400], [1185, 500], [1120, 560], [1080, 600], [1000, 612], [900, 602], [850, 560], [845, 440], [840, 380], [845, 300], [880, 225]],
-    labelAt: [972, 520], smokeAt: [985, 372], garrisonAt: [1060, 470],
+    points: [[930, 522], [1000, 537], [1060, 574], [1110, 620], [1170, 672], [1200, 752], [1185, 852], [1120, 912], [1080, 952], [1000, 964], [900, 954], [850, 912], [845, 792], [840, 732], [845, 652], [880, 577]],
+    labelAt: [972, 872], smokeAt: [985, 724], garrisonAt: [1060, 822],
     text: 'Hluboký prales na východní hranici. Žijí tu myslivci a uhlíři — a lapkové, kteří na lesních stezkách číhají na pocestné.',
   },
   capital: {
     label: 'Vlčí Úděl',
     subtitle: 'Korunní země',
     color: '#c9a76a',
-    points: [[430, 195], [480, 200], [560, 200], [640, 205], [700, 205], [800, 205], [870, 200], [930, 170], [880, 225], [845, 300], [840, 380], [845, 440], [800, 470], [740, 500], [660, 510], [560, 500], [470, 470], [430, 470], [470, 410], [485, 330], [480, 250]],
-    labelAt: [540, 252], smokeAt: [585, 300], garrisonAt: [710, 300],
+    points: [[430, 547], [480, 552], [560, 552], [640, 557], [700, 557], [800, 557], [870, 552], [930, 522], [880, 577], [845, 652], [840, 732], [845, 792], [800, 822], [740, 852], [660, 862], [560, 852], [470, 822], [430, 822], [470, 762], [485, 682], [480, 602]],
+    labelAt: [540, 604], smokeAt: [585, 652], garrisonAt: [710, 652],
     text: 'Srdce království. Úrodné pláně kolem královského hradu, odkud vede Královská cesta na všechny strany. Kdo drží Vlčí Úděl, drží korunu.',
   },
   brodna: {
     label: 'Brodná',
     subtitle: 'Obilnice království',
     color: '#a7a86a',
-    points: [[360, 520], [430, 470], [470, 470], [560, 500], [660, 510], [740, 500], [800, 470], [845, 440], [850, 560], [900, 602], [1000, 612], [1080, 600], [1095, 627], [1000, 650], [900, 647], [850, 665], [820, 685], [795, 725], [770, 725], [725, 700], [712, 745], [640, 760], [575, 770], [525, 790], [480, 760], [465, 730], [380, 735], [330, 715], [340, 640], [345, 560]],
-    labelAt: [505, 588], smokeAt: [700, 622], garrisonAt: [600, 650],
+    points: [[360, 872], [430, 822], [470, 822], [560, 852], [660, 862], [740, 852], [800, 822], [845, 792], [850, 912], [900, 954], [1000, 964], [1080, 952], [1095, 979], [1000, 1002], [900, 999], [850, 1017], [820, 1037], [795, 1077], [770, 1077], [725, 1052], [712, 1097], [640, 1112], [575, 1122], [525, 1142], [480, 1112], [465, 1082], [380, 1087], [330, 1067], [340, 992], [345, 912]],
+    labelAt: [505, 940], smokeAt: [700, 974], garrisonAt: [600, 1002],
     text: 'Obilnice království. Řeka Brodnice tu tvoří jediný bezpečný brod a trhové město Brod žije z obchodu se zrnem.',
+  },
+  'mlzna-blata': {
+    label: 'Mlžná Blata',
+    subtitle: 'Bažiny na severozápadě',
+    color: '#6f8574',
+    points: [[70, 30], [360, 30], [390, 150], [370, 290], [330, 372], [60, 372], [50, 330], [70, 200]],
+    labelAt: [205, 215], smokeAt: [230, 120], garrisonAt: [160, 300],
+  },
+  'severni-vysocina': {
+    label: 'Severní Vysočina',
+    subtitle: 'Pastviny a kamenné hrady',
+    color: '#8d8a6c',
+    points: [[360, 30], [1010, 26], [1060, 150], [1030, 300], [960, 400], [935, 462], [900, 417], [760, 392], [600, 377], [330, 372], [370, 290], [390, 150]],
+    labelAt: [640, 300], smokeAt: [560, 200], garrisonAt: [820, 260],
+  },
+  'orli-straz': {
+    label: 'Orlí Stráž',
+    subtitle: 'Severovýchodní marka',
+    color: '#8a7a5c',
+    points: [[1010, 26], [1600, 26], [1660, 200], [1620, 420], [1520, 540], [1300, 560], [1220, 600], [1170, 672], [1110, 620], [1060, 574], [1000, 537], [930, 522], [935, 462], [960, 400], [1030, 300], [1060, 150]],
+    labelAt: [1330, 170], smokeAt: [1380, 360], garrisonAt: [1240, 300],
+  },
+  'stribrna-kotlina': {
+    label: 'Stříbrná Kotlina',
+    subtitle: 'Doly a mincovna',
+    color: '#8f8f96',
+    points: [[1220, 600], [1300, 560], [1520, 540], [1700, 560], [1780, 680], [1770, 880], [1560, 900], [1300, 890], [1120, 912], [1185, 852], [1200, 752], [1170, 672]],
+    labelAt: [1480, 660], smokeAt: [1520, 820], garrisonAt: [1330, 760],
+  },
+  vinorecko: {
+    label: 'Vinořecko',
+    subtitle: 'Vinice u moře',
+    color: '#8e6f78',
+    points: [[1080, 952], [1120, 912], [1300, 890], [1560, 900], [1770, 880], [1795, 1020], [1700, 1040], [1600, 1064], [1500, 1044], [1400, 1070], [1300, 1050], [1240, 1046], [1160, 1030], [1095, 979]],
+    labelAt: [1420, 960], smokeAt: [1550, 975], garrisonAt: [1260, 990],
   },
 };
 
+// the new lands take their description from regions.js
+for (const [id, p] of Object.entries(PROVINCES)) if (!p.text && REGION[id]) p.text = REGION[id].text;
+
 // river centre line — only carries the "Brodnice" label, the river itself is painted
-const RIVER = [[628, 168], [648, 205], [658, 245], [692, 278], [716, 330], [740, 362], [744, 402], [700, 455], [728, 515], [740, 560], [722, 600], [712, 640]];
+const RIVER = [[628, 520], [648, 557], [658, 597], [692, 630], [716, 682], [740, 714], [744, 754], [700, 807], [728, 867], [740, 912], [722, 952], [712, 992]];
 
 const FEATURES = {
-  capital: { name: 'Hrad Vlčí Úděl', kind: 'Královské sídlo', at: [633, 368], r: 52, province: 'capital', text: 'Sídlo koruny a dvora. Tady se rozhoduje o osudu království.' },
-  brod: { name: 'Brod', kind: 'Trhové město', at: [716, 652], r: 46, province: 'brodna', text: 'Město u jediného brodu přes Brodnici. Každý podzim tu probíhá velký trh se zrnem.' },
-  port: { name: 'Přístav Mark', kind: 'Námořní přístav', at: [328, 388], r: 36, province: 'pobrezni-mark', text: 'Jediný přístav království. Clo z lodí plní pokladnu, ale přístavní čtvrti jsou neklidné.' },
-  mine: { name: 'Železná Huť', kind: 'Doly a hutě', at: [630, 135], r: 30, province: 'zelezny-hreben', text: 'Doly na železnou rudu a kovárny, které zásobují královské vojsko zbraněmi.' },
-  lodge: { name: 'Sokolov', kind: 'Myslivecká osada', at: [985, 394], r: 38, province: 'sokoli-hvozd', text: 'Poslední osada před hlubokým hvozdem. Kdo jde lesní stezkou dál na sever, je odsud sám.' },
-  toll: { name: 'Mýtnice', kind: 'Strážní věž na obchodní cestě', at: [1082, 250], r: 30, province: 'sokoli-hvozd', text: 'Strážní věž na okraji hvozdu. Bezpečný průchod k severu — za mýto a čekání.' },
-  abbey: { name: 'Klášter na útesu', kind: 'Klášter', at: [297, 505], r: 40, province: 'pobrezni-mark', text: 'Starý klášter nad mořem. Opat má vliv na víru celého pobřeží.' },
-  vassal: { name: 'Orlí Stráž', kind: 'Sídlo vzdáleného vazala', at: [1160, 88], r: 44, province: null, text: 'Hrad vazala za severovýchodní hranicí. Vedou k němu tři cesty — každá s jiným nebezpečím.' },
+  capital: { name: 'Hrad Vlčí Úděl', kind: 'Královské sídlo', at: [633, 720], r: 52, province: 'capital', text: 'Sídlo koruny a dvora. Tady se rozhoduje o osudu království.' },
+  brod: { name: 'Brod', kind: 'Trhové město', at: [716, 1004], r: 46, province: 'brodna', text: 'Město u jediného brodu přes Brodnici. Každý podzim tu probíhá velký trh se zrnem.' },
+  port: { name: 'Přístav Mark', kind: 'Námořní přístav', at: [328, 740], r: 36, province: 'pobrezni-mark', text: 'Jediný přístav království. Clo z lodí plní pokladnu, ale přístavní čtvrti jsou neklidné.' },
+  mine: { name: 'Železná Huť', kind: 'Doly a hutě', at: [630, 487], r: 30, province: 'zelezny-hreben', text: 'Doly na železnou rudu a kovárny, které zásobují královské vojsko zbraněmi.' },
+  lodge: { name: 'Sokolov', kind: 'Myslivecká osada', at: [985, 746], r: 38, province: 'sokoli-hvozd', text: 'Poslední osada před hlubokým hvozdem. Kdo jde lesní stezkou dál na sever, je odsud sám.' },
+  toll: { name: 'Mýtnice', kind: 'Strážní věž na obchodní cestě', at: [1082, 602], r: 30, province: 'sokoli-hvozd', text: 'Strážní věž na okraji hvozdu. Bezpečný průchod k severu — za mýto a čekání.' },
+  abbey: { name: 'Klášter na útesu', kind: 'Klášter', at: [297, 857], r: 40, province: 'pobrezni-mark', text: 'Starý klášter nad mořem. Opat má vliv na víru celého pobřeží.' },
+  vassal: { name: 'Orlí Stráž', kind: 'Hrad markrabat', at: [1160, 440], r: 44, province: 'orli-straz', text: 'Hrad markrabat z Orlí Stráže na okraji severovýchodní marky. Vedou k němu tři cesty — každá s jiným nebezpečím.' },
+  frontier: { name: 'Orlí hrad', kind: 'Hraniční pevnost', at: [1300, 260], r: 40, province: 'orli-straz', text: 'Kamenná pevnost nad stepí. Odsud jízda markrabat hlídá cesty do Východních marek.' },
+  brana: { name: 'Kamenná Brána', kind: 'Horský hrad', at: [720, 190], r: 40, province: 'severni-vysocina', text: 'Hrad Vrchovců v sedle mezi dvěma vrchy. Kdo drží bránu, drží cestu na sever.' },
+  fens: { name: 'Rákosná Ves', kind: 'Vesnice na kůlech', at: [240, 90], r: 34, province: 'mlzna-blata', text: 'Domy na kůlech nad černou vodou. Sbírá se tu jantar, který moře vyplaví na okraj blat.' },
+  stribrnik: { name: 'Stříbrník', kind: 'Horní město', at: [1430, 790], r: 42, province: 'stribrna-kotlina', text: 'Horní město s královskou mincovnou. Kdo drží Stříbrník, razí mince celé země.' },
+  silvermine: { name: 'Stříbrné doly', kind: 'Doly', at: [1610, 770], r: 32, province: 'stribrna-kotlina', text: 'Šachty hluboko pod horami. Havíři jsou bohatí a hrdí — a bouří se rychleji než kdokoli jiný.' },
+  usti: { name: 'Ústí', kind: 'Přístav a vinné sklepy', at: [1700, 990], r: 36, province: 'vinorecko', text: 'Přístav v ústí řeky. Sudy vína odsud plují do celého světa.' },
 };
 
 const ROUTES = {
-  forest: { points: [[633, 368], [700, 402], [780, 414], [860, 424], [985, 398], [1060, 382], [1160, 350], [1212, 255], [1190, 160], [1162, 112]], color: '#c0573a', dash: '3 7' },
-  mountain: { points: [[633, 368], [612, 300], [602, 238], [626, 172], [632, 138], [700, 108], [800, 92], [905, 86], [1010, 84], [1118, 88]], color: '#d8a650', dash: '12 7' },
-  traderoute: { points: [[633, 368], [692, 350], [737, 330], [802, 290], [870, 236], [930, 184], [1010, 206], [1080, 252], [1128, 182], [1158, 118]], color: '#9cbc6c', dash: '16 6 2 6' },
+  forest: { points: [[633, 720], [700, 754], [780, 766], [860, 776], [985, 750], [1060, 734], [1160, 702], [1212, 607], [1190, 512], [1162, 464]], color: '#c0573a', dash: '3 7' },
+  mountain: { points: [[633, 720], [612, 652], [602, 590], [626, 524], [632, 490], [700, 460], [800, 444], [905, 438], [1010, 436], [1118, 440]], color: '#d8a650', dash: '12 7' },
+  traderoute: { points: [[633, 720], [692, 702], [737, 682], [802, 642], [870, 588], [930, 536], [1010, 558], [1080, 604], [1128, 534], [1158, 470]], color: '#9cbc6c', dash: '16 6 2 6' },
 };
-const VASSAL_VIEW = { x: 590, y: 40, w: 650, h: 400 };
+const VASSAL_VIEW = { x: 590, y: 392, w: 650, h: 400 };
 
 const ROUTE_TEXT = {
   forest: 'Nejkratší cesta k Orlí Stráži vede hlubokým Sokolím hvozdem přes Sokolov a horskou bránu. Les je ale plný lapků.',
@@ -211,11 +259,12 @@ function render() {
       <g class="map-features">${Object.entries(FEATURES).map(([id, f]) => featureMarker(id, f)).join('')}</g>
       <g class="map-markets${layers.trade ? ' show' : ''}">${marketMarkers()}</g>
 
-      <text class="map-natural sea-label" x="128" y="520" transform="rotate(-84 128 520)">Šedé moře</text>
-      <text class="map-natural sea-label" x="960" y="760">Šedé moře</text>
-      <text class="map-foreign" x="1236" y="440" transform="rotate(90 1236 440)">Východní marky</text>
-      <text class="map-foreign" x="1010" y="40">Severní pustiny</text>
-      ${compass(118, 770)}
+      <text class="map-natural sea-label" x="128" y="872" transform="rotate(-84 128 872)">Šedé moře</text>
+      <text class="map-natural sea-label" x="900" y="1120">Šedé moře</text>
+      <text class="map-foreign" x="1740" y="300" transform="rotate(90 1740 300)">Východní marky</text>
+      <text class="map-foreign" x="1700" y="1160">Jižní říše</text>
+      <text class="map-foreign" x="700" y="18">Severní pustiny</text>
+      ${compass(118, 1110)}
     </svg>
     <div class="map-tooltip" hidden></div>
     <div class="map-zoom">
@@ -406,7 +455,7 @@ function marketMarkers() {
     const blocked = marketAccess(state, id);
     return `<g class="map-market${blocked ? ' blocked' : ''}${selected && selected.type === 'market' && selected.id === id ? ' active' : ''}" data-market="${id}" transform="translate(${x} ${y})">
       <circle class="m-hit" r="30"/><circle class="m-ring" r="15"/><path class="m-coin" d="M-6 -3h12M-6 3h12M0 -8v16"/>
-      <text class="m-label" y="${y < 80 ? 36 : -24}" x="${x > 1100 ? 12 : x < 200 ? -12 : 0}" style="text-anchor:${x > 1100 ? 'end' : x < 200 ? 'start' : 'middle'}">${esc(m.name)}</text>
+      <text class="m-label" y="${y < 80 ? 36 : -24}" x="${x > 1650 ? 12 : x < 200 ? -12 : 0}" style="text-anchor:${x > 1650 ? 'end' : x < 200 ? 'start' : 'middle'}">${esc(m.name)}</text>
     </g>`;
   }).join('');
 }
@@ -585,7 +634,7 @@ function showOverview() {
   sidebar(`
     <span class="panel-overline">Přehled</span>
     <h3 class="panel-title">Království</h3>
-    <p class="map-desc">Pět provincií koruny. Klikni na provincii, město nebo cestu a dozvíš se víc.</p>
+    <p class="map-desc">Deset krajů koruny. Klikni na provincii, město nebo cestu a dozvíš se víc.</p>
     ${statRow('Ø věrnost', avg('loyalty'), 'loyalty')}
     ${statRow('Ø nepokoje', avg('unrest'), 'unrest')}
     ${statRow('Ø bohatství', avg('wealth'), 'wealth')}
@@ -614,7 +663,7 @@ function showNobleOverview() {
   sidebar(`
     <span class="panel-overline">Země koruny</span>
     <h3 class="panel-title">Kdo drží zemi</h3>
-    <p class="map-desc">Tvému rodu patří jediné panství. Zbytek země drží král a tři soupeřící rody. Klikni na provincii a uvidíš, kdo v ní vládne.</p>
+    <p class="map-desc">Zemi drží král a sedm velkých rodů, každý pod svou korouhví. Klikni na provincii a uvidíš, kdo v ní vládne.</p>
     <h4 class="map-sub">Panství</h4>
     <div class="map-chip-list">
       ${state.provinces.map((p) => {
@@ -666,7 +715,9 @@ function showForeignProvince(id, f) {
   sidebar(`
     <span class="panel-overline">${f.kind === 'crown' ? 'Korunní země' : 'Panství soupeřícího rodu'}</span>
     <h3 class="panel-title">${esc(p.label)}</h3>
-    <span class="map-verdict ${h ? (h.attitude >= 55 ? 'good' : h.attitude < 40 ? 'bad' : 'warn') : 'warn'}">${esc(f.name)}</span>
+    <div class="map-owner">${bannerSVG(h ? f.def.banner : CROWN_BANNER, { size: 44 })}
+    <span class="map-verdict ${h ? (h.attitude >= 55 ? 'good' : h.attitude < 40 ? 'bad' : 'warn') : 'warn'}">${esc(f.name)}</span></div>
+    ${h && f.def.motto ? `<p class="house-motto">„${esc(f.def.motto)}“</p>` : ''}
     <p class="map-desc">${esc(h ? f.def.text : p.text)}</p>
     ${h ? `<p class="map-desc"><strong>${h.head.gender === 'female' ? 'Paní' : 'Pán'} ${esc(h.head.name)}</strong>, ${h.head.age} let${h.ally ? ' · spojenec tvého rodu' : ''}${h.married ? ' · spřízněni sňatkem' : ''}</p>
       ${statRow('Vztah k tobě', h.attitude, 'loyalty')}${statRow('Moc rodu', h.power, 'garrison')}`
@@ -694,6 +745,19 @@ function showPeasantProvince(id, f) {
   `);
 }
 
+const GOOD_NAMES = { grain: 'obilí', iron: 'železo', furs: 'kožešiny', salt: 'sůl', cloth: 'sukno', wine: 'víno', wool: 'vlna', horses: 'koně', silver: 'stříbro', amber: 'jantar' };
+
+/** What a land makes, what stands in it and what troubles it now. */
+function landBlock(id) {
+  const r = REGION[id] || {};
+  const sum = state.scenario === 'sedlak' ? { built: [], building: [] } : landSummary(state, id);
+  const sits = activeSituations(state).filter((x) => x.prov === id);
+  return `<h4 class="map-sub">Kraj</h4>
+    <p class="map-desc">${r.good ? `Dává: <strong>${GOOD_NAMES[r.good] || r.good}</strong>. ` : ''}${sum.built.length ? `Stavby: ${esc(sum.built.join(', '))}.` : 'Zatím bez větších staveb.'}${sum.mint ? ' Královská mincovna.' : ''}${sum.building.length ? ` Staví se: ${esc(sum.building.map((b) => b.name).join(', '))}.` : ''}</p>
+    ${sits.map((x) => `<p class="map-warning"><strong>${esc(SITUATIONS[x.key].title)}</strong> — ${esc(situationText(state, x))}</p>`).join('')}
+    ${state.scenario !== 'sedlak' ? '<p class="map-decree-hint">Stavby, daně a půjčky najdeš v knize Pokladna.</p>' : ''}`;
+}
+
 function showProvince(id) {
   const foreign = foreignOwner(id);
   if (foreign) return showForeignProvince(id, foreign);
@@ -710,6 +774,7 @@ function showProvince(id) {
     ${statRow('Nepokoje', prov.unrest, 'unrest')}
     ${statRow('Bohatství', prov.wealth, 'wealth')}
     ${statRow('Posádka', prov.garrison, 'garrison')}
+    ${landBlock(id)}
     ${prov.lost ? '' : decreeBlock(id)}
     ${features.length ? `<h4 class="map-sub">Místa</h4><div class="map-chip-list">
       ${features.map(([fid, f]) => `<button class="map-chip" data-goto-feature="${fid}"><span>${esc(f.name)}</span><em>${esc(f.kind)}</em></button>`).join('')}

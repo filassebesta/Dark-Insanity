@@ -1,5 +1,9 @@
 import { RESOURCE_DEFS, TRAIT_DEFS, TERRAIN_DEFS, SEASONS, NOBLE_HOUSES, resourceLabel, activeResourceDefs, tierTitle } from './data.js';
-import { interpolate, computeSuccessChance, attitudeLabel, ownProvinces, reignEpithet, decreeAvailable } from './engine.js';
+import { interpolate, computeSuccessChance, attitudeLabel, ownProvinces, reignEpithet, decreeAvailable, isBattle } from './engine.js';
+import { leadGeneral } from './military.js';
+import { renderBannerChoice, pactBadge } from './panels.js';
+import { bannerSVG } from './heraldry.js';
+import { CROWN_BANNER, dynastyBanner, regionName } from './regions.js';
 import { ICONS } from './icons.js';
 import { playMusic, setAllMuted } from './audio.js';
 import { rulerPortraitCandidates, memberPortraitCandidates, portraitImg } from './character.js';
@@ -142,6 +146,15 @@ export function updateBookTabFlags(state) {
     .some((c) => c.alive && c.loyalty <= 25);
   const mapTab = document.querySelector('.book-tab[data-panel="map"]');
   mapTab.classList.toggle('flagged', anyUnrest);
+  const armyTab = document.querySelector('.book-tab[data-panel="army"]');
+  if (armyTab) armyTab.hidden = state.scenario === 'sedlak';
+  const treasuryTab = document.querySelector('.book-tab[data-panel="treasury"]');
+  if (treasuryTab) {
+    treasuryTab.textContent = state.scenario === 'sedlak' ? 'Hospodářství' : 'Pokladna';
+    document.getElementById('treasury-title').textContent = treasuryTab.textContent;
+    const loans = state.economy ? state.economy.loans : [];
+    treasuryTab.classList.toggle('flagged', loans.some((l) => l.due - state.turn <= 1) || state.resources.gold < 10);
+  }
   mapTab.classList.toggle('has-decree', decreeAvailable(state));
   mapTab.title = decreeAvailable(state) ? 'Letos můžeš vydat výnos' : '';
   const courtTab = document.querySelector('.book-tab[data-panel="court"]');
@@ -286,6 +299,12 @@ export function renderEventCard(state, event, handlers) {
     return;
   }
 
+  // the banner choice: the great houses and the crown, each as a banner to pick
+  if (event.banners) {
+    const host = document.getElementById('event-extra');
+    renderBannerChoice(state, host, (id) => handlers.onBannerSelected(id));
+  }
+
   let shown = 0;
   const shownAt = {};
   event.choices.forEach((choice, index) => {
@@ -300,7 +319,9 @@ export function renderEventCard(state, event, handlers) {
         trait ? `${trait.label} ${state.ruler.traits[trait.key]}` : '',
         res ? `${resourceLabel(res, state.scenario)} ${state.resources[res.key]}` : '',
       ].filter(Boolean).join(' + ');
-      tag = `<span class="risk-tag" title="Šance na úspěch závisí na: ${basis || 'náhodě'}">${basis ? `${esc(basis)} · ` : ''}${pct} %</span>`;
+      const lead = isBattle(choice) ? leadGeneral(state) : null;
+      const leadTxt = lead ? ` · vede ${lead.name}` : '';
+      tag = `<span class="risk-tag" title="Šance na úspěch závisí na: ${basis || 'náhodě'}${leadTxt}">${basis ? `${esc(basis)} · ` : ''}${lead ? `⚔ ${esc(lead.name)} · ` : ''}${pct} %</span>`;
     }
     // what a choice costs or brings stays hidden until it is made
     const btn = makeChoiceButton(shown++, hintIcon(choice.hintType, choice.hintKey), esc(interpolate(state, choice.label)), tag);
@@ -465,7 +486,7 @@ export function renderHousesPanel(state) {
   const kingCard = `
     <div class="house-card crown">
       <div class="house-head">
-        <span class="house-crest">${ICONS.legitimacy}</span>
+        <span class="house-crest banner">${bannerSVG(CROWN_BANNER, { size: 40 })}</span>
         <div><span class="role">Koruna</span><strong>${k.alive ? `Král ${esc(k.name)}` : 'Trůn je prázdný'}</strong>
         <small>${k.alive ? `${k.age} let` : ''}${kh ? ` · ${kh.gender === 'female' ? 'princezna' : 'princ'} ${esc(kh.name)} (${kh.age})` : ' · bez dědice'}</small></div>
       </div>
@@ -479,18 +500,29 @@ export function renderHousesPanel(state) {
     return `
       <div class="house-card">
         <div class="house-head">
-          <span class="house-crest">${ICONS.houses}</span>
-          <div><span class="role">${esc(seat ? seat.name : '')}</span><strong>${esc(def.name)}</strong>
+          <span class="house-crest banner">${bannerSVG(def.banner, { size: 40 })}</span>
+          <div><span class="role">${esc(regionName(def.seat))}${seat && seat.owner !== h.id ? ' · ztraceno' : ''}</span><strong>${esc(def.name)}</strong>
           <small>${h.head.gender === 'female' ? 'Paní' : 'Pán'} ${esc(h.head.name)}, ${h.head.age} let</small></div>
         </div>
         <p class="house-text">${esc(def.text)}</p>
         <div class="stat-bar-row"><span class="label">Vztah</span>${bar(h.attitude, 'loyalty')}<span class="house-att ${tone}">${attitudeLabel(h.attitude)}</span></div>
         <div class="stat-bar-row"><span class="label">Moc rodu</span>${bar(h.power, 'garrison')}<span>${h.power}</span></div>
-        <div class="house-badges">${h.ally ? '<span class="house-badge good">Spojenec</span>' : ''}${h.married ? '<span class="house-badge gold">Sňatek</span>' : ''}</div>
+        ${def.motto ? `<p class="house-motto">„${esc(def.motto)}“</p>` : ''}
+        <div class="house-badges">${state.pact === h.id ? '<span class="house-badge gold">Pod jednou korouhví</span>' : ''}${h.ally ? '<span class="house-badge good">Spojenec</span>' : ''}${h.married ? '<span class="house-badge gold">Sňatek</span>' : ''}</div>
       </div>`;
   }).join('');
   const plot = state.noble.plot;
-  host.innerHTML = kingCard + houses + `
+  const own = state.provinces.filter((p) => p.owner === 'player' && !p.lost).map((p) => regionName(p.id));
+  const mine = `
+    <div class="house-card mine">
+      <div class="house-head">
+        <span class="house-crest banner">${bannerSVG(dynastyBanner(state), { size: 40 })}</span>
+        <div><span class="role">Tvůj rod</span><strong>Rod ${esc(state.dynastyName)}</strong>
+        <small>Panství: ${esc(own.join(', ') || '—')}</small></div>
+      </div>
+      ${pactBadge(state)}
+    </div>`;
+  host.innerHTML = mine + kingCard + houses + `
     <div class="house-card intrigue">
       <h4>Tajná hra</h4>
       <div class="stat-bar-row"><span class="label">Spiknutí</span><div class="plot-steps">${[1, 2, 3].map((i) => `<i class="${i <= plot ? 'on' : ''}"></i>`).join('')}</div><span>${plot}/3</span></div>
@@ -543,10 +575,12 @@ const ENDING_TITLES = {
   ennobled: 'Erb a tvrz',
   expelled: 'Vyhnání z gruntu',
   ruined: 'Zpustlý grunt',
+  general: 'Maršálek vítězů',
+  magnate: 'Pán země',
 };
 
 // endings after which the same save carries on one step higher
-const CONTINUE_LABELS = { crowned: 'Vládnout jako panovník', ennobled: 'Pokračovat jako šlechtic' };
+const CONTINUE_LABELS = { crowned: 'Vládnout jako panovník', ennobled: 'Pokračovat jako šlechtic', general: 'Psát kroniku dál', magnate: 'Psát kroniku dál' };
 
 export function renderEndingScreen(state, gameOver) {
   const screen = document.getElementById('screen-ending');

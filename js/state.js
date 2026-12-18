@@ -1,4 +1,5 @@
 import { RESOURCE_DEFS, PROVINCE_TEMPLATES, NOBLE_HOUSES, NOBLE_HOME, PEASANT_HOME, randInt, randomName, clamp } from './data.js';
+import { CROWN_LANDS } from './regions.js';
 import { QUIRK_ROLES, randomQuirk } from './court.js';
 import { newGameFamily } from './family.js';
 
@@ -39,8 +40,8 @@ function initialResources() {
   return values;
 }
 
-function initialProvinces() {
-  return PROVINCE_TEMPLATES.map((tpl) => ({
+function newProvince(tpl) {
+  return {
     id: tpl.id,
     name: tpl.name,
     isCapital: !!tpl.isCapital,
@@ -49,7 +50,35 @@ function initialProvinces() {
     wealth: clamp(50 + randInt(-15, 20)),
     garrison: clamp(50 + randInt(-15, 15)),
     lost: false,
-  }));
+  };
+}
+
+function initialProvinces() {
+  return PROVINCE_TEMPLATES.map(newProvince);
+}
+
+function newHouse(h) {
+  const g = Math.random() < 0.75 ? 'male' : 'female';
+  return {
+    id: h.id, power: randInt(50, 70), attitude: randInt(40, 55), ally: false, married: false,
+    head: { name: randomName(g), gender: g, age: randInt(38, 62) },
+  };
+}
+
+/** Older saves knew five lands and three houses: the realm grows to its full size. */
+export function ensureWorld(state) {
+  for (const tpl of PROVINCE_TEMPLATES) {
+    if (state.provinces.some((p) => p.id === tpl.id)) continue;
+    const p = newProvince(tpl);
+    if (state.houses) {
+      const house = NOBLE_HOUSES.find((h) => h.seat === tpl.id);
+      p.owner = house ? house.id : 'crown';
+    }
+    state.provinces.push(p);
+  }
+  if (state.houses) {
+    for (const h of NOBLE_HOUSES) if (!state.houses.some((x) => x.id === h.id)) state.houses.push(newHouse(h));
+  }
 }
 
 // what the family is called when the player leaves the name empty
@@ -137,7 +166,8 @@ function createNobleGame(rulerName, dynastyName, gender) {
 /** The realm around a noble or a peasant: the king, the three great houses and who holds which land. */
 function createWorld(state, homeOwner) {
   // every province exists on the map, but only the home estate is the player's
-  const owners = { capital: 'crown', [NOBLE_HOME]: homeOwner };
+  const owners = Object.fromEntries(CROWN_LANDS.map((id) => [id, 'crown']));
+  owners[NOBLE_HOME] = homeOwner;
   for (const h of NOBLE_HOUSES) owners[h.seat] = h.id;
   for (const p of state.provinces) {
     p.owner = owners[p.id];
@@ -151,13 +181,7 @@ function createWorld(state, homeOwner) {
     heir: { name: randomName(kingHeirGender), gender: kingHeirGender, age: randInt(7, 11), alive: true },
     reign: 1,
   };
-  state.houses = NOBLE_HOUSES.map((h) => {
-    const g = Math.random() < 0.75 ? 'male' : 'female';
-    return {
-      id: h.id, power: randInt(50, 70), attitude: randInt(40, 55), ally: false, married: false,
-      head: { name: randomName(g), gender: g, age: randInt(38, 62) },
-    };
-  });
+  state.houses = NOBLE_HOUSES.map(newHouse);
 }
 
 // ---------- Sedlák: a peasant farm in Lipnice, under the lords of Bílá Brána ----------

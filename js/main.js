@@ -1,5 +1,8 @@
 import { createNewGame, crownNoble, ennoblePeasant, saveGame, listSaves, loadGame, loadMostRecentSave, deleteSave, loadSettings, saveSettings } from './state.js';
-import { advanceTurn, resolveChoice, resolveRouteChoice, checkEndConditions } from './engine.js';
+import { advanceTurn, resolveChoice, resolveRouteChoice, checkEndConditions, resolveBannerChoice } from './engine.js';
+import { renderTreasuryPanel, renderArmyPanel } from './panels.js';
+import { startBuilding, setTax, takeLoan, repayLoan } from './economy.js';
+import { hireGeneral, dismissGeneral, setLead } from './military.js';
 import {
   showScreen, renderResourceBar, updateBookTabFlags, renderTurnSummary, renderEventCard,
   renderCourtPanel, renderChroniclePanel, openPanel, closePanels, isPanelOpen,
@@ -70,6 +73,8 @@ function refreshAllPanels(bumpedTrait = null) {
   renderCourtPanel(currentState);
   renderChroniclePanel(currentState);
   renderHousesPanel(currentState);
+  renderTreasuryPanel(currentState);
+  renderArmyPanel(currentState);
 }
 
 function closeOverlays() {
@@ -112,7 +117,13 @@ function presentEvent(event) {
   renderEventCard(currentState, event, {
     onChoiceSelected: handleChoiceSelected,
     onRouteSelected: handleRouteSelected,
+    onBannerSelected: handleBannerSelected,
   });
+}
+
+function handleBannerSelected(id) {
+  if (!awaitingChoice || !activeEvent?.banners) return;
+  showOutcome(resolveBannerChoice(currentState, activeEvent, id));
 }
 
 const TRAIT_LABELS = { strength: 'Síla', eloquence: 'Výřečnost', intelligence: 'Inteligence', patience: 'Trpělivost' };
@@ -268,6 +279,13 @@ function wireActions() {
         closePerson();
         break;
       case 'continue-as-king':
+        // a victory that is not the end: the marshal and the magnate write on
+        if (currentState && currentState.gameOver && currentState.gameOver.canContinue) {
+          currentState.gameOver = null;
+          saveGame(currentState);
+          startGame(currentState);
+          break;
+        }
         // the noble took the throne: the same save carries on as the Panovník scenario
         if (currentState && currentState.gameOver && currentState.gameOver.type === 'crowned') {
           crownNoble(currentState);
@@ -325,8 +343,34 @@ function wireActions() {
       if (panel === 'court') renderCourtPanel(currentState);
       if (panel === 'houses') renderHousesPanel(currentState);
       if (panel === 'chronicle') renderChroniclePanel(currentState);
+      if (panel === 'treasury') renderTreasuryPanel(currentState);
+      if (panel === 'army') renderArmyPanel(currentState);
       openPanel(panel);
     });
+  });
+
+  // the treasury and the army: build, tax, borrow, hire and dismiss
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el || !currentState || el.disabled) return;
+    const d = el.dataset;
+    let res = null;
+    switch (d.act) {
+      case 'build': res = startBuilding(currentState, d.prov, d.key); break;
+      case 'tax': res = setTax(currentState, d.key); break;
+      case 'loan': res = takeLoan(currentState, d.key, Number(d.amount)); break;
+      case 'repay': res = repayLoan(currentState, Number(d.id)); break;
+      case 'hire': res = hireGeneral(currentState, Number(d.id)); break;
+      case 'dismiss': res = dismissGeneral(currentState, Number(d.id)); break;
+      case 'lead': res = setLead(currentState, Number(d.id)); break;
+      default: return;
+    }
+    if (!res) return;
+    toast(res.error || res.message);
+    if (!res.error) {
+      saveGame(currentState);
+      refreshAllPanels();
+    }
   });
 
   // court cards (Dvůr) and family in the character sheet open the person detail

@@ -5,7 +5,7 @@
 // Choices may carry requires(state) (shown only when it holds) and chanceBonus(state).
 
 const S = 'slechtic';
-const allies = (s) => s.houses.filter((h) => h.ally).length;
+const allies = (s) => Math.min(3, s.houses.filter((h) => h.ally).length);
 const hostileHouse = (s) => {
   const h = s.houses.filter((x) => x.attitude < 40).sort((a, b) => a.attitude - b.attitude)[0];
   return h ? h.id : null;

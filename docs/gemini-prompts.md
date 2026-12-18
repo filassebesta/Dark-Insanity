@@ -1383,3 +1383,89 @@ syn vládce) vypadá stejně jako rodič. Vlastní portrét dospělého dědice 
 | `s_namluvy.jpg` | Námluvy | `doziny` | Young villagers dancing around a linden tree at a harvest festival, a shy young couple holding hands at the edge, older women whispering and watching. |
 | `n_smrt_sluzebnika.jpg` | Uprázdněný úřad | `smrt_radce` | An old steward's empty chair and ledger by a cold hearth in a small keep, a lord standing over it while three hopeful men wait by the door. |
 | `s_smrt_souseda.jpg` | Pohřeb ve vsi | `smrt_radce` | Wide scene, no close-up portrait: a village funeral procession seen from a distance on a muddy road between timber cottages, a plain wooden coffin on an ox cart, a priest with a cross in front, about a dozen villagers in dark wool walking behind, a cold dark blacksmith's forge with an anvil at the roadside, grey overcast sky. |
+
+## 17. Velká mapa, korouhve a nové scény (ekonomika, kariéra)
+
+> Stav: ⏳ nic nevygenerováno. Hra funguje bez nich: mapa `assets/map/realm_map.jpg`
+> je zatím složená skriptem `tools/map/compose_realm.py` z původní malby,
+> korouhve kreslí `js/heraldry.js` (SVG) a scény si půjčují podobné obrázky.
+
+### 17.1 Mapa — rozšíření původní malby (nejdůležitější)
+
+Pošli Gemini **původní mapu** `assets/map/kingdom_map.jpg` jako referenci
+(a pro představu rozložení i `assets/map/realm_map.jpg`). Výsledek ulož jako
+`assets/map/realm_map.jpg` (3600 × 2400). Původní pět krajů musí zůstat na
+stejném místě — hra na ně má nakreslené hranice.
+
+```
+Extend (outpaint) the attached hand-painted fantasy map. Keep the attached
+painting EXACTLY as it is, unchanged, in the bottom-left part of a new, wider
+canvas: the new canvas is 3600 x 2400 px (3:2); the original painting fills the
+area from x = 0 to x = 2528 and from y = 704 to y = 2400 (its full width and
+height, not cropped, not rescaled). Paint new land around it to the north
+(above) and east (right), in exactly the same style, scale, line work,
+colours, mountains, forests, tiny castles and villages as the original, so the
+seam is invisible. The sea in the original continues along the bottom and the
+left edge.
+
+New regions to paint (positions as fractions of the full canvas, x from left,
+y from top):
+1. North-west (x 0.03-0.22, y 0.02-0.31): misty fens — reed marshes, black
+   pools, a small village of houses on stilts near (0.13, 0.08), mist.
+2. North (x 0.20-0.58, y 0.02-0.32): rolling highland pastures with stone walls,
+   sheep, a few lone hills, a stone castle in a mountain saddle near (0.40, 0.16).
+3. North-east (x 0.56-0.92, y 0.02-0.50): open steppe and grassland for horse
+   breeding, a frontier castle on a rock near (0.72, 0.22), herds of horses.
+   The old castle at the right top of the original painting stays as it is.
+4. East (x 0.65-0.99, y 0.45-0.75): a basin ringed by grey mountains, with a
+   mining town and its mint near (0.79, 0.66), mine entrances and spoil heaps
+   near (0.89, 0.64).
+5. South-east (x 0.60-0.99, y 0.72-0.89): sunny vineyards on terraced slopes by
+   the sea, a harbour town at a river mouth near (0.94, 0.82).
+The far right strip (x > 0.92) fades into blank parchment labelled with
+nothing (unknown eastern lands). The sea continues along the whole bottom edge.
+Keep a thin dark border between regions like in the original. Keep the torn
+parchment frame around the whole map. No text, no labels, no letters, no
+compass, no legend, no watermark.
+```
+
+### 17.2 Korouhve (volitelné, 1:2 na výšku, 512 × 1024, PNG s průhledností)
+
+Hra vykresluje korouhve sama (SVG). Když dodáš obrázek `assets/banners/<id>.png`,
+použije se na kartě výběru korouhví místo kresby. Formát: jedna látková
+korouhev s vlaštovčím ocasem, zavěšená na dřevěné příčce, na průhledném pozadí,
+malovaná olejem ve stylu hry, mírně zvlněná látka, žádný text.
+
+| Soubor | Rod | Popis pro Gemini |
+|---|---|---|
+| `crown.png` | Koruna | A black swallow-tailed banner with a thin gold border and a golden royal crown in the centre. |
+| `brana.png` | páni z Bílé Brány | A green swallow-tailed banner with a white fortified gate tower in the centre. |
+| `rudi.png` | Rudí páni z Hřebene | A red swallow-tailed banner with a black upper band and two crossed golden hammers. |
+| `sokolove.png` | Sokolové | A blue swallow-tailed banner with a white falcon with spread wings. |
+| `orlove.png` | markrabata z Orlí Stráže | A gold swallow-tailed banner with a black eagle with spread wings. |
+| `vrchovci.png` | Vrchovci z Kamenné Brány | A white swallow-tailed banner with a black lower band and black mountain peaks in the centre. |
+| `vinoreci.png` | páni z Vinořece | A purple swallow-tailed banner with a golden diagonal band and a golden bunch of grapes. |
+| `blatni.png` | Blatní z Mlžných Blat | A teal swallow-tailed banner with a black horizontal band across the middle and a silver fish. |
+
+*(Barvy a znamení odpovídají `js/regions.js`; když se obrázek liší, uprav buď obrázek, nebo `banner` v souboru.)*
+
+### 17.3 Nové scény a konce (formát a dávkový prompt jako v 14.0)
+
+| Soubor | Událost | Teď používá | Popis pro Gemini |
+|---|---|---|---|
+| `k_korouhve.jpg` | Korouhve krajů | výchozí scénu | A castle courtyard at dawn, eight messengers on horseback each holding a different coloured heraldic banner, a young lord on the steps of the keep choosing between them. |
+| `n_rozcesti.jpg` | Kudy povede rod | výchozí scénu | A noble couple by a fireplace at night in a small stone hall, a sword, a map of lands and a small crown-shaped seal lying on the table between them. |
+| `g_zemsky_hejtman.jpg` | Zemské hejtmanství | výchozí scénu | A king in an armoury handing a sealed charter to a kneeling armoured noble, racks of spears and royal banners behind them. |
+| `g_marsalek.jpg` | Maršálská hůl | výchozí scénu | A throne hall, a king holding a gilded marshal's baton between two rival nobles in armour, courtiers watching tensely. |
+| `g_valka.jpg` | Válka s Východními markami | výchozí scénu | Burning villages in a mountain valley at dusk, refugees with carts, an army with royal banners gathering on a hill in the distance. |
+| `g_tazeni_1.jpg` | Brod přes Hornici | výchozí scénu | Knights and foot soldiers charging across a shallow mountain river ford under arrows, splashing water, banners, grey cliffs. |
+| `g_tazeni_2.jpg` | Obležení Kamence | výchozí scénu | A siege camp in snow below a fortress on a cliff, trebuchets, campfires, soldiers wrapped in cloaks. |
+| `g_tazeni_3.jpg` | Bitva na Vraní pláni | výchozí scénu | Two armies clashing on a wide plain under a dark sky full of crows, heavy cavalry charge, a marshal on a white horse in the foreground. |
+| `m_zadluzeny_rod.jpg` | Rod na mizině | výchozí scénu | An old impoverished lord signing away his estate at a table with a ledger and a heavy purse, a rich noble watching, empty walls where tapestries once hung. |
+| `m_osadnici.jpg` | Osadníci ze severu | výchozí scénu | A column of northern settlers with ox carts, cattle and axes arriving at the edge of a dark forest, a lord on horseback meeting them. |
+| `e_neuroda.jpg` | Neúroda | `bohata_uroda` | Withered, blackened grain in a field under a grey sky, peasants kneeling and holding dead ears of wheat. |
+| `e_horecka.jpg` | Stříbrná horečka | `stribrna_zila` | Crowds of prospectors panning for silver in a mountain stream below a mining town, tents and shacks on the slopes. |
+| `e_mince.jpg` | Znehodnocená mince | `zlodej_v_pokladne` | A money changer's table with scales, a merchant biting a coin suspiciously, heaps of dull copper-tinged coins. |
+| `e_veritele.jpg` | Věřitelé | `lichvar` | Bankers in dark robes with armed servants standing at a castle gate, one holding an unrolled debt contract with seals. |
+| `ending_general.jpg` | Konec: Maršálek vítězů | — | A victorious marshal on horseback leading captured enemy banners into a royal city through cheering crowds, a king waiting at the gate. (16:9) |
+| `ending_magnate.jpg` | Konec: Pán země | — | A great noble standing on a castle balcony looking over many lands, villages and banners of his house on every hill, sunset. (16:9) |

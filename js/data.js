@@ -1,6 +1,7 @@
 // Static definitions shared by state/engine/ui.
 
 import { ICONS } from './icons.js';
+import { REGIONS } from './regions.js';
 
 export const SEASONS = ['Jaro', 'Léto', 'Podzim', 'Zima'];
 
@@ -50,15 +51,8 @@ export function tierTitle(tier, gender) {
   return (gender === 'female' ? STATUS_TIERS_FEMALE : STATUS_TIERS)[tier];
 }
 
-// Šlechtic scenario: the realm is shared with the crown and three rival houses.
-export const NOBLE_HOUSES = [
-  { id: 'brana', name: 'páni z Bílé Brány', short: 'Bílá Brána', seat: 'brodna',
-    text: 'Nejbohatší rod v zemi. Drží obilnici Brodnou, půjčují králi peníze a za úsměvem skrývají nůž.' },
-  { id: 'rudi', name: 'Rudí páni z Hřebene', short: 'Rudí', seat: 'zelezny-hreben',
-    text: 'Válečnický rod z hor. Jejich kovárny zbrojí půl království a jejich trpělivost je krátká jako jejich meče.' },
-  { id: 'sokolove', name: 'Sokolové', short: 'Sokolové', seat: 'sokoli-hvozd',
-    text: 'Hrdý pohraniční rod, který stráží hranici s Marcemi. Věrní, prchliví a nebezpeční, když se cítí uraženi.' },
-];
+// Šlechtic scenario: the realm is shared with the crown and the great houses (see regions.js).
+export { NOBLE_HOUSES } from './regions.js';
 export const NOBLE_HOME = 'pobrezni-mark';
 
 // Sedlák scenario: a farm in the village of Lipnice, on the lands of the lords of Bílá Brána.
@@ -70,18 +64,11 @@ export const TERRAIN_DEFS = {
   traderoute: { key: 'traderoute', label: 'Obchodní cesta', icon: ICONS.traderoute, riskLabel: 'zdržení a mýto', baseRisk: 0.10 },
 };
 
-// Placeholder province names/heraldry — real lore/names are a future spec
-// part, these just let the map system function end-to-end for now.
-export const PROVINCE_TEMPLATES = [
-  { id: 'capital', name: 'Vlčí Úděl (hlavní město)', isCapital: true },
-  { id: 'brodna', name: 'Brodná' },
-  { id: 'sokoli-hvozd', name: 'Sokolí Hvozd' },
-  { id: 'zelezny-hreben', name: 'Železný Hřeben' },
-  { id: 'pobrezni-mark', name: 'Pobřežní Mark' },
-];
+// the ten lands of the realm (see regions.js)
+export const PROVINCE_TEMPLATES = REGIONS.map((r) => ({ id: r.id, name: r.full || r.name, isCapital: !!r.isCapital }));
 
-export const MALE_NAMES = ['Bořivoj', 'Vratislav', 'Jaromír', 'Přemysl', 'Zbyněk', 'Ctibor', 'Slavomír', 'Miloš', 'Oldřich', 'Jindřich', 'Kunrát', 'Smil'];
-export const FEMALE_NAMES = ['Ludmila', 'Božena', 'Vlasta', 'Drahomíra', 'Milada', 'Kazimíra', 'Radka', 'Anežka'];
+export const MALE_NAMES = ['Bořivoj', 'Vratislav', 'Jaromír', 'Přemysl', 'Zbyněk', 'Ctibor', 'Slavomír', 'Miloš', 'Oldřich', 'Jindřich', 'Kunrát', 'Smil', 'Bohuslav', 'Hynek', 'Vok', 'Záviš', 'Půta', 'Heřman', 'Diviš', 'Mstidruh'];
+export const FEMALE_NAMES = ['Ludmila', 'Božena', 'Vlasta', 'Drahomíra', 'Milada', 'Kazimíra', 'Radka', 'Anežka', 'Eliška', 'Kunhuta', 'Dobroslava', 'Jitka', 'Markéta', 'Ofka'];
 
 export function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;

@@ -10,6 +10,8 @@
 
 import { clamp, randInt } from './data.js';
 import { makeChronicleEntry } from './state.js';
+import { REGIONS } from './regions.js';
+import { productionBonus, extraGoods, riskModifier } from './economy.js';
 
 export const GOODS = {
   grain: { name: 'Obilí', gen: 'obilí' },
@@ -18,52 +20,71 @@ export const GOODS = {
   salt: { name: 'Sůl a ryby', gen: 'soli a ryb' },
   cloth: { name: 'Sukno', gen: 'sukna' },
   wine: { name: 'Víno', gen: 'vína' },
+  wool: { name: 'Vlna', gen: 'vlny' },
+  horses: { name: 'Koně', gen: 'koní' },
+  silver: { name: 'Stříbro', gen: 'stříbra' },
+  amber: { name: 'Jantar', gen: 'jantaru' },
 };
 
 // what each land yields
-export const PROVINCE_GOOD = { brodna: 'grain', 'zelezny-hreben': 'iron', 'sokoli-hvozd': 'furs', 'pobrezni-mark': 'salt', capital: 'cloth' };
+export const PROVINCE_GOOD = Object.fromEntries(REGIONS.map((r) => [r.id, r.good]));
 
-const HUB = [633, 368];
-const PORT = [328, 388];
-const LIPNICE = [585, 640];
+// map units of the realm map (1800 x 1200, see map.js)
+const HUB = [633, 720];
+const PORT = [328, 740];
+const LIPNICE = [585, 992];
+const USTI = [1700, 990];
 
 // days = seasons on the road; risk = chance of trouble; buy = what can be bought there
 export const MARKETS = {
   brod: {
-    name: 'Trh v Brodu', short: 'Brod', to: 'na trh do Brodu', from: 'z Brodu', at: [716, 652], home: true,
+    name: 'Trh v Brodu', short: 'Brod', to: 'na trh do Brodu', from: 'z Brodu', at: [716, 1004], home: true,
     text: 'Velký trh u brodu přes Brodnici. Prodá se tu všechno a hned, jen ne za nejlepší cenu.',
-    sell: { grain: 1, iron: 2, furs: 2, salt: 1, cloth: 2, wine: 3 },
-    buy: { grain: 2, iron: 4, furs: 4, salt: 2, cloth: 4 },
+    sell: { grain: 1, iron: 2, furs: 2, salt: 1, cloth: 2, wine: 3, wool: 1, horses: 3, silver: 4, amber: 3 },
+    buy: { grain: 2, iron: 4, furs: 4, salt: 2, cloth: 4, wool: 2 },
   },
   court: {
     name: 'Královský dvůr', short: 'Dvůr', to: 'ke královskému dvoru', from: 'od královského dvora', at: HUB, days: 1, risk: 0.06,
     danger: 'zloději na Královské cestě', scenarios: ['slechtic'],
     text: 'Dvůr krále ve Vlčím Údělu. Platí slušně, a kdo dodává koruně, toho si král pamatuje.',
-    sell: { grain: 2, iron: 3, furs: 3, salt: 2, cloth: 3, wine: 5 }, favor: true,
+    sell: { grain: 2, iron: 3, furs: 3, salt: 2, cloth: 3, wine: 5, horses: 5, silver: 5 }, favor: true,
   },
   manor: {
-    name: 'Panský dvůr', short: 'Pán', to: 'na panský dvůr', from: 'z panského dvora', at: [505, 600], days: 1, risk: 0.03,
+    name: 'Panský dvůr', short: 'Pán', to: 'na panský dvůr', from: 'z panského dvora', at: [505, 952], days: 1, risk: 0.03,
     danger: 'lapkové u cesty', scenarios: ['sedlak'],
     text: 'Dvůr pánů z Bílé Brány. Pán bere, co mu sedlák přiveze, a dobrou dodávku si zapamatuje.',
-    sell: { grain: 2, iron: 2, furs: 3, salt: 2, cloth: 3, wine: 4 }, favor: true,
+    sell: { grain: 2, iron: 2, furs: 3, salt: 2, cloth: 3, wine: 4, wool: 2 }, favor: true,
+  },
+  stribrnik: {
+    name: 'Mincovna ve Stříbrníku', short: 'Stříbrník', to: 'do Stříbrníku', from: 'ze Stříbrníku', at: [1430, 800], days: 1, risk: 0.12,
+    danger: 'lapkové v Sokolím hvozdu', route: [HUB, [700, 754], [780, 766], [860, 776], [985, 750], [1080, 772], [1200, 790], [1300, 800], [1430, 800]],
+    text: 'Horní město za hvozdem, kde se razí mince. Havíři potřebují obilí, železo a sůl a platí stříbrem.',
+    sell: { grain: 3, iron: 4, furs: 2, salt: 3, cloth: 3, wine: 4, wool: 2, horses: 3 }, buy: { silver: 4 },
+  },
+  usti: {
+    name: 'Přístav Ústí', short: 'Ústí', to: 'do Ústí', from: 'z Ústí', at: USTI, days: 1, risk: 0.08, sea: true,
+    danger: 'piráti u pobřeží',
+    route: [PORT, [230, 800], [260, 1150], [700, 1150], [1100, 1120], [1500, 1110], [1700, 1050], USTI],
+    text: 'Vinořecký přístav na jihovýchodě. Lodě z Jihu sem vozí koření a odvážejí víno; kupci z Ústí kupují všechno, co se dá přeprodat.',
+    sell: { grain: 2, iron: 3, furs: 3, salt: 2, cloth: 3, wool: 2, amber: 5, silver: 5 }, buy: { wine: 2 },
   },
   east: {
-    name: 'Východní marky', short: 'Marky', to: 'do Východních marek', from: 'z Východních marek', at: [1222, 440], days: 2, risk: 0.22,
-    danger: 'lapkové v Sokolím hvozdu', route: [HUB, [700, 402], [780, 414], [860, 424], [985, 398], [1100, 420], [1222, 440]],
-    text: 'Bojovní markrabata za hvozdem. Platí dobře za železo a sukno, obilí mají vlastní.',
-    sell: { grain: 1, iron: 5, furs: 2, salt: 3, cloth: 4, wine: 4 },
+    name: 'Východní marky', short: 'Marky', to: 'do Východních marek', from: 'z Východních marek', at: [1775, 640], days: 2, risk: 0.22,
+    danger: 'lapkové ve hvozdu a v horách Kotliny', route: [HUB, [700, 754], [780, 766], [860, 776], [985, 750], [1080, 772], [1200, 790], [1430, 800], [1600, 720], [1775, 640]],
+    text: 'Bojovní markrabata za horami Kotliny. Platí dobře za železo, koně a sukno, obilí mají vlastní.',
+    sell: { grain: 1, iron: 5, furs: 2, salt: 3, cloth: 4, wine: 4, wool: 3, horses: 6, silver: 5 },
   },
   south: {
-    name: 'Jižní říše', short: 'Jih', to: 'do Jižní říše', from: 'z Jižní říše', at: [262, 812], days: 2, risk: 0.18, sea: true,
-    danger: 'piráti a bouře', route: [PORT, [230, 430], [150, 520], [140, 650], [190, 760], [262, 812]],
-    text: 'Bohatá říše za mořem. Kupí kožešiny a železo a prodává víno, které se jinde zlatem vyvažuje.',
-    sell: { grain: 2, iron: 4, furs: 5, salt: 2, cloth: 3 }, buy: { wine: 2 },
+    name: 'Jižní říše', short: 'Jih', to: 'do Jižní říše', from: 'z Jižní říše', at: [262, 1164], days: 2, risk: 0.18, sea: true,
+    danger: 'piráti a bouře', route: [PORT, [230, 782], [150, 872], [140, 1002], [190, 1112], [262, 1164]],
+    text: 'Bohatá říše za mořem. Kupí kožešiny, železo a jantar a prodává víno, které se jinde zlatem vyvažuje.',
+    sell: { grain: 2, iron: 4, furs: 5, salt: 2, cloth: 3, wool: 3, amber: 7, silver: 6 }, buy: { wine: 2 },
   },
   north: {
-    name: 'Severní pustiny', short: 'Sever', to: 'do Severních pustin', from: 'ze Severních pustin', at: [820, 34], days: 3, risk: 0.3,
-    danger: 'horalé v průsmyku a mráz', route: [HUB, [612, 300], [602, 238], [626, 172], [632, 138], [720, 90], [820, 34]],
-    text: 'Chladná země za horami. Obilí tam má cenu stříbra, cesta přes průsmyk ale bere životy.',
-    sell: { grain: 4, iron: 3, furs: 1, salt: 4, cloth: 4, wine: 5 },
+    name: 'Severní pustiny', short: 'Sever', to: 'do Severních pustin', from: 'ze Severních pustin', at: [700, 18], days: 3, risk: 0.3,
+    danger: 'horalé v průsmyku a mráz', route: [HUB, [612, 652], [602, 590], [626, 524], [632, 490], [680, 400], [720, 300], [700, 200], [700, 18]],
+    text: 'Chladná země za Severní Vysočinou. Obilí tam má cenu stříbra, cesta přes průsmyk ale bere životy.',
+    sell: { grain: 4, iron: 3, furs: 1, salt: 4, cloth: 4, wine: 5, horses: 4, silver: 5 },
   },
 };
 
@@ -71,6 +92,8 @@ const CONTRACT_GIVER = {
   court: 'Král {king.name} žádá',
   manor: '{lord.Title} {lord.name} žádá',
   east: 'Markrabě z Východních marek poptává',
+  stribrnik: 'Mincmistr ve Stříbrníku poptává',
+  usti: 'Kupci z Ústí poptávají',
   south: 'Kupci z Jižní říše poptávají',
   north: 'Náčelníci Severních pustin chtějí',
 };
@@ -103,10 +126,10 @@ export function routeFor(state, dest) {
   const to = m.route || [HUB, m.at];
   if (m.sea) {
     if (from === PORT) return to;
-    return [from, from === LIPNICE ? [470, 520] : [480, 390], ...to];
+    return [from, from === LIPNICE ? [470, 872] : [480, 742], ...to];
   }
   if (from === HUB) return to;
-  const lead = from === PORT ? [PORT, [420, 380], [520, 372]] : [LIPNICE, [640, 560], [680, 470]];
+  const lead = from === PORT ? [PORT, [420, 732], [520, 724]] : [LIPNICE, [640, 912], [680, 822]];
   return [...lead, ...to];
 }
 
@@ -133,19 +156,25 @@ export function price(state, dest, good, mode = 'sell') {
   for (const mod of t.mods) {
     if (mod.dest === dest && (!mod.good || mod.good === good) && mod.until > state.turn) mult *= mod.mult;
   }
+  if (mode === 'sell' && state.pact === 'vinoreci') mult *= 1.1;
   return Math.max(1, Math.round(base * mult));
 }
 
 export function riskOf(state, dest, escort) {
   const m = MARKETS[dest];
-  let risk = m.risk || 0;
+  let risk = (m.risk || 0) + riskModifier(state, dest, m);
   if (m.sea && state.flags.o_lod) risk -= 0.08;
+  // standing with a house: the Falcons know the forest, the Fen folk the sea, the highlanders the pass
+  if (state.pact === 'sokolove' && !m.sea && dest !== 'north') risk *= 0.6;
+  if (state.pact === 'blatni' && m.sea) risk *= 0.6;
+  if (state.pact === 'vrchovci' && dest === 'north') risk *= 0.6;
   if (escort) risk /= 2;
   return Math.max(0.02, risk);
 }
 
 export function caravanFee(state, dest, qty) {
   if (MARKETS[dest].home) return 0;
+  if (state.pact === 'blatni') return 1;
   return 1 + Math.ceil(qty / 3) + (state.scenario === 'sedlak' && !['manor'].includes(dest) ? 2 : 0);
 }
 
@@ -336,11 +365,17 @@ function produce(state) {
     return;
   }
   const rolls = state.scenario === 'slechtic' ? 2 : 1; // the estate lives off its trade
-  for (const p of state.provinces) {
-    if (p.lost || (p.owner && p.owner !== 'player')) continue;
+  const own = state.provinces.filter((p) => !p.lost && (!p.owner || p.owner === 'player'));
+  // a king's ten lands make the same flow of goods as five used to: each one a little less often
+  const share = state.scenario === 'panovnik' ? 5 / Math.max(5, own.length) : 1;
+  for (const p of own) {
     const good = PROVINCE_GOOD[p.id];
-    for (let i = 0; i < rolls; i++) if (Math.random() < 0.15 + p.wealth / 300) add(good, 1);
+    const bonus = productionBonus(state, p.id);
+    if (bonus < 0) continue; // a strike, a cattle plague: nothing this season
+    for (let i = 0; i < rolls; i++) if (Math.random() < (0.15 + p.wealth / 300 + bonus) * share) add(good, 1);
+    for (const g of extraGoods(state, p.id)) add(g, 1);
   }
+  if (state.pact === 'orlove' && state.seasonIndex === 0) add('horses', 1);
 }
 
 function driftPrices(state) {
@@ -358,15 +393,15 @@ function driftPrices(state) {
 
 function contractMarkets(state) {
   if (state.scenario === 'sedlak') return state.ruler.statusTier >= 2 ? ['manor', 'manor', 'east', 'south'] : ['manor'];
-  if (state.scenario === 'slechtic') return ['court', 'court', 'east', 'south', 'north'];
-  return ['east', 'south', 'north'];
+  if (state.scenario === 'slechtic') return ['court', 'court', 'east', 'south', 'north', 'stribrnik', 'usti'];
+  return ['east', 'south', 'north', 'stribrnik', 'usti'];
 }
 
 function offerContract(state) {
   const t = state.trade;
   const dest = contractMarkets(state)[randInt(0, contractMarkets(state).length - 1)];
   const m = MARKETS[dest];
-  const goods = Object.keys(m.sell).filter((g) => g !== 'wine' || dest !== 'south');
+  const goods = Object.keys(m.sell).filter((g) => !(m.buy && m.buy[g]));
   const good = goods[randInt(0, goods.length - 1)];
   const qty = state.scenario === 'sedlak' ? randInt(2, 4) : randInt(3, 7);
   const obligation = dest === 'court' || dest === 'manor';

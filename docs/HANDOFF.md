@@ -67,6 +67,13 @@ musí být aktivní, jinak je mapa skrytá. Screenshoty ukládat mimo repozitá�
 | `js/court.js` | role a tituly dvora podle scénáře, životopisy, povahy rádců |
 | `js/council.js` | rada: rádci doporučují volbu |
 | `js/trade.js` | obchod: zboží, trhy, karavany, zakázky (bez DOM) |
+| `js/regions.js` | 10 krajů (zboží, terén, text), 7 velkých rodů s korouhví, heslem a výhodou spojenectví, korunní země |
+| `js/heraldry.js` | kreslení korouhví v SVG (barvy, dělení štítu, znamení) |
+| `js/economy.js` | kniha příjmů a výdajů (každá položka zvlášť), daně (3 úrovně, změna 1× za rok), stavby v krajích (sloty, doba stavby), stavby na gruntu sedláka, půjčky (3 věřitelé, úrok, nesplacení), doba = náhodné situace (neúroda, mor, piráti, horečka…) |
+| `js/military.js` | vojevůdci (najímání, povahy, věrnost, velení v bitvě), kariéra šlechtice (meč koruny / pán země / koruna), hodnosti, válka v 4 fázích, magnát, moc rodů, spojenectví pod korouhví (výhody, roční příjmy, rozpad) |
+| `js/panels.js` | panely Pokladna (Hospodářství u sedláka) a Vojsko, výběr korouhví |
+| `js/events_economy.js` | 20 událostí doby a peněz (vynucené ze situací + běžné) |
+| `js/events_career.js` | 25 událostí: rozcestí rodu, linie maršálka a magnáta, korouhve, spojenci, vojevůdci |
 | `js/map.js` | interaktivní malovaná mapa (SVG nad obrázkem), vrstvy, výnosy, obchodní vrstva |
 | `js/ui.js` | vykreslení karty události, výsledků, panelů, konce |
 | `js/family.js` | rodina v čase: stárnutí, narození, úmrtí (i rádců), sňatky, vnoučata, nástupnictví (dítě → sourozenec), poručnictví; fronta rodinných událostí |
@@ -83,10 +90,10 @@ musí být aktivní, jinak je mapa skrytá. Screenshoty ukládat mimo repozitá�
 | `docs/gemini-prompts.md` | objednávkový list obrázků (prompty, stav, dávkový prompt) |
 | `docs/udalosti.md` | čitelný přehled všech událostí a voleb |
 | `tools/sim/` | simulace (viz výše) |
+| `tools/map/compose_realm.py` | skládá dočasnou velkou mapu `realm_map.jpg` z původní malby (do doby, než přijde malba z Gemini, sekce 17.1) |
 | `tools/images/process_batch.py` | zpracování dávky obrázků (detekce a oprava tmavého pruhu, ořez a změna velikosti) |
 
-**Celkem:** ~10 500 řádků JS, 186 událostí (95 Panovník, 39 Šlechtic, 37 Sedlák,
-15 pro více scénářů).
+**Celkem:** ~15 000 řádků JS, 240 událostí (včetně 20 ekonomických a 25 kariérních).
 
 ### Formát události (zkráceně)
 
@@ -114,7 +121,12 @@ musí být aktivní, jinak je mapa skrytá. Screenshoty ukládat mimo repozitá�
 `provinceEffects`, `courtEffects`, `replaceCourt`, `houseEffects`, `noble`
 (spiknutí, tajemství), `setTier`, `newKing`, `endGame`, `hiddenEffects`
 (příznaky), `traitGain`, `heirTraits`, `echo` (naplánuje ozvěnu), `music: 'battle'`,
-obchodní `trade`, `tradeOffer`, `tradeMod`, `tradeStock`.
+obchodní `trade`, `tradeOffer`, `tradeMod`, `tradeStock`,
+ekonomické `economy: { endSituation: 'ctx'|klíč, situation, situationWealth, freeBuild, forgiveLoan, stretchLoan, tax }`,
+kariérní `career: { path, rank: n|'+1'|'-1', renown, war: 'start'|'end', warScore, freeGeneral }`,
+`gainProvince: 'target'|id`, `loseProvince: 'newest'|id`, `pact: 'break'|'choose'`, `declinePact`,
+`generalLoyalty`, `loseGeneral`. Volba s `war: true` je bitva (počítá se vojevůdce).
+Událost s `banners: true` ukáže výběr korouhví (`resolveBannerChoice`), `situation: true` dostane kraj ze situace.
 
 **Textové tokeny:** `{ruler.name}`, `{heir.name}`, `{chancellor.Title}`,
 `{province.name}`, `{target.*}`, `{house.*}`, `{king.*}`, `{lord.*}`, `{village}`,
@@ -123,10 +135,21 @@ pády titulů `{chancellor.titleGen|titleDat|titleAcc|titleIns}` (rychtáře, ry
 a rodové tvary `{R:muž|žena}` (vládce), `{H:…}` (hlava rodu), `{T:…}` (cíl), `{D:…}` (dědic),
 `{L:…}` (pán), `{M:…}` (manžel/ka), `{X:…}` (zesnulý), `{N:…}` (novorozeně), `{P:…}` (ovdovělý rodič),
 `{C:…}`, `{A:…}`, `{Q:…}` (kancléř, maršál, špehmistr a jejich obdoby). Tokeny fungují i v nadpisech a popiscích voleb.
+Nové: `{sit.prov}`, `{loan.name}`, `{loan.sum}`, `{general.name}`, `{general.trait}`, `{rank.title}`,
+`{pact.name|short|land|head|headTitle}`, `{rival.short|name}` a rodové tvary `{G:…}` (vrchní vojevůdce), `{K:…}` (král).
 
 ---
 
 ## 4. Co se v konverzaci udělalo (chronologicky)
+
+### Ekonomika, velká mapa, kariéra a korouhve (čtvrté kolo)
+- **Mapa 2×:** 10 krajů místo 5 (1800 × 1200 jednotek, staré souřadnice posunuté o +352 dolů). Nové: Mlžná Blata (jantar, bažiny), Severní Vysočina (vlna), Orlí Stráž (koně, step), Stříbrná Kotlina (stříbro, mincovna, korunní země), Vinořecko (víno, přístav Ústí). Každý kraj má zboží, terén (určuje stavby) a pána s korouhví. Nové trhy Stříbrník a Ústí. Obrázek mapy je zatím složený skriptem (sekce 17.1 v gemini-prompts).
+- **Ekonomika:** kniha příjmů a výdajů v panelu Pokladna (daně z krajů podle bohatství a věrnosti, žold, dvůr, trhy, doly, clo, mincovna, berně, úroky, platy vojevůdců, spojenec; jídlo: úroda, roční období, vojsko, mlýny, doba). Daně nízké/obvyklé/vysoké (1× za rok), stavby v krajích (3 sloty, hlavní město 4), půjčky (banka Bílé Brány, gilda z Ústí, lichvář; nesplacení = pokuta, vztahy, věřitelé). Bohatství krajů se pomalu přibližuje tomu, co unesou stavby.
+- **Doba (náhodné situace):** 14 situací (neúroda, sucho, mor dobytka, nové ložisko, piráti, znehodnocená mince, stávka cechů, povodeň, jarmark, válka na východě, boom na Jihu, drahé peníze, stříbrná horečka, hojný rok). Mění ceny, rizika cest, jídlo, daně a výrobu; větší spustí rozhodnutí, když se týkají tvých krajů.
+- **Vojevůdci:** král až 3, šlechtic 1–3 (podle titulu a hodnosti). Každý rok 3 uchazeči, najímání v panelu Vojsko, vrchní velitel přidává šanci v bitvách (umění + povaha), stárne, může zběhnout (úplatný) nebo padnout.
+- **Kariéra šlechtice:** rozcestí `n_rozcesti` — Meč koruny (hejtman → zemský hejtman → maršálek → válka s Východními markami ve 4 fázích → konec „Maršálek vítězů“), Pán země (skupování panství, věna, soukromé války; konec „Pán země“ = 4+ panství a nejmocnější rod 8 období v řadě), nebo Cesta ke koruně (stávající spiknutí a nárok). Oba nové konce jdou **dohrát dál** (tlačítko „Psát kroniku dál“).
+- **Korouhve:** když rod vystoupá (velmož, zemský hejtman nebo 2+ panství), přijde `k_korouhve` s výběrem z 8 korouhví (koruna + 7 rodů). Spojenec dává výhodu (např. Orlové bonus v bitvách, Blatní bezpečné moře, Bílá Brána levnější půjčky a obilí), jeho nepřítel se stane tvým. Odmítnutí → nabídka znovu za 2 roky; po 6 letech lze korouhev změnit (`k_nova_korouhev`).
+- **Panel Rody:** korouhve všech rodů, tvůj rod a pod čí korouhví stojí; panel Vojsko ukazuje moc rodů.
 
 ### Základ a vzhled
 - Hra přestavěná do stylu Sir Brante (malířské scény, pergamen, ikony, krok výsledku, klávesové ovládání). **Hlavní menu zůstává původní rytina.**
@@ -219,6 +242,8 @@ ROW=rodina_porucnictvi.jpg:692 python3 tools/images/process_batch.py dir <scratc
 | Šlechtic | cílí na trůn (ambice 1), neobchoduje | trůn ~45–49 %, poprava ~38 %, vyhnanství ~7 % |
 | Sedlák | ambice 0,5 | šlechtický stav ~60–65 %, svoboda kolem 9. roku, medián ~23 let; zbytek hlavně zpustlý grunt (náhodný bot bez plánování ~7 %) |
 | všechny | s obchodováním | mírné zlepšení, obchod hru nerozbíjí |
+| Panovník (po ekonomice, 10 krajů) | náhodné volby | zlatý věk ~30 %, kolaps ~43 %, přežije ~26 % (zlatý věk chce všech 10 krajů) |
+| Šlechtic (po kariéře) | ambice 1, náhodná korouhev | trůn ~40 %, Pán země ~20 %, Maršálek ~3 %, poprava ~20 % |
 
 Hlavní páky: šance u `n_smrt_krale` (Šlechtic), ceny `s_vykup` a `s_zemansky_statek`
 a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `processTurnEconomy`.
@@ -233,7 +258,7 @@ a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `pro
 - **Hlavní menu = původní rytina**, nic na něm neměnit; žádné červené zvýraznění klikacích míst.
 - **Důsledky voleb skryté** (žádné náhledy efektů ani růstu vlastností u voleb).
 - Hudba: hlavní téma běží celou hru, bitevní jen při bojích.
-- Git: vyvíjet a pushovat jen na větev `claude/insanity-kingdom-html-game-dccy50`; **PR nevytvářet**, pokud o to uživatel výslovně nepožádá; commity končí atribučními řádky podle pokynů prostředí.
+- Git: vyvíjet a pushovat jen na větev zadanou prostředím (naposledy `claude/sharp-wozniak-q8utab`); **PR nevytvářet**, pokud o to uživatel výslovně nepožádá; commity končí atribučními řádky podle pokynů prostředí.
 - Testovací screenshoty nikdy neukládat do repozitáře (jednou se to stalo a bylo odstraněno).
 
 ---
@@ -245,3 +270,6 @@ a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `pro
 - Jedinečná jména i u nové generace dvora (při nástupnictví se mohou opakovat).
 - Rada zatím nezná budoucí důsledky kromě dluhů (příznaky jako `loan_taken`); šlo by ji naučit víc.
 - Případně ukládání do více slotů s přehledem scénáře a přídomku vládce.
+- Mapa: nahradit složenou `realm_map.jpg` malbou z Gemini (sekce 17.1), pak případně doladit polygony nových krajů v `js/map.js`.
+- Sedlák by si mohl vybrat kraj, kde začíná (zatím vždy Lipnice v Brodné).
+- Král by mohl mít „privilegovaný kraj“ (obdoba korouhve pro panovníka).
