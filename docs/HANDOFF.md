@@ -147,8 +147,9 @@ Nové: `{sit.prov}`, `{loan.name}`, `{loan.sum}`, `{general.name}`, `{general.tr
 - **Ekonomika:** kniha příjmů a výdajů v panelu Pokladna (daně z krajů podle bohatství a věrnosti, žold, dvůr, trhy, doly, clo, mincovna, berně, úroky, platy vojevůdců, spojenec; jídlo: úroda, roční období, vojsko, mlýny, doba). Daně nízké/obvyklé/vysoké (1× za rok), stavby v krajích (3 sloty, hlavní město 4), půjčky (banka Bílé Brány, gilda z Ústí, lichvář; nesplacení = pokuta, vztahy, věřitelé). Bohatství krajů se pomalu přibližuje tomu, co unesou stavby.
 - **Doba (náhodné situace):** 14 situací (neúroda, sucho, mor dobytka, nové ložisko, piráti, znehodnocená mince, stávka cechů, povodeň, jarmark, válka na východě, boom na Jihu, drahé peníze, stříbrná horečka, hojný rok). Mění ceny, rizika cest, jídlo, daně a výrobu; větší spustí rozhodnutí, když se týkají tvých krajů.
 - **Vojevůdci:** král až 3, šlechtic 1–3 (podle titulu a hodnosti). Každý rok 3 uchazeči, najímání v panelu Vojsko, vrchní velitel přidává šanci v bitvách (umění + povaha), stárne, může zběhnout (úplatný) nebo padnout.
-- **Kariéra šlechtice:** rozcestí `n_rozcesti` — Meč koruny (hejtman → zemský hejtman → maršálek → válka s Východními markami ve 4 fázích → konec „Maršálek vítězů“), Pán země (skupování panství, věna, soukromé války; konec „Pán země“ = 4+ panství a nejmocnější rod 8 období v řadě), nebo Cesta ke koruně (stávající spiknutí a nárok). Oba nové konce jdou **dohrát dál** (tlačítko „Psát kroniku dál“).
+- **Kariéra šlechtice:** rozcestí `n_rozcesti` — Meč koruny (hejtman → zemský hejtman → maršálek → válka s Východními markami ve 4 fázích → konec „Maršálek vítězů“), Pán země (skupování panství, věna, soukromé války; konec „Pán země“ = 5 panství a nejmocnější rod 12 období v řadě; po 4 obdobích na vrcholu přijde vynucená **Koalice rodů** `m_koalice` — porážka stojí panství a cesta začíná znovu), nebo Cesta ke koruně (stávající spiknutí a nárok). Oba nové konce jdou **dohrát dál** (tlačítko „Psát kroniku dál“).
 - **Korouhve:** když rod vystoupá (velmož, zemský hejtman nebo 2+ panství), přijde `k_korouhve` s výběrem z 8 korouhví (koruna + 7 rodů). Spojenec dává výhodu (např. Orlové bonus v bitvách, Blatní bezpečné moře, Bílá Brána levnější půjčky a obilí), jeho nepřítel se stane tvým. Odmítnutí → nabídka znovu za 2 roky; po 6 letech lze korouhev změnit (`k_nova_korouhev`).
+- **Hratelnost (páté kolo):** události, které hráč už viděl, padají méně často (`state.eventCounts`, váha / (1 + 0,5 × počet)); povýšení na zemského hejtmana a maršálka lze zkoušet znovu (už nejsou jednorázová, každý další pokus o maršálskou hůl má +8 %); kniha Vojsko ukazuje „Další krok“ (co chybí k povýšení, k panství, ke koruně, ke korouhvi); tečka na kartách Pokladna/Vojsko, když lze stavět nebo najmout vojevůdce; značky situací na mapě; korouhve jsou nad volbou „Zatím se nepřidat“; nové události mají půjčené obrázky (`image:`), nové konce záložní pozadí.
 - **Panel Rody:** korouhve všech rodů, tvůj rod a pod čí korouhví stojí; panel Vojsko ukazuje moc rodů.
 
 ### Základ a vzhled
@@ -242,8 +243,9 @@ ROW=rodina_porucnictvi.jpg:692 python3 tools/images/process_batch.py dir <scratc
 | Šlechtic | cílí na trůn (ambice 1), neobchoduje | trůn ~45–49 %, poprava ~38 %, vyhnanství ~7 % |
 | Sedlák | ambice 0,5 | šlechtický stav ~60–65 %, svoboda kolem 9. roku, medián ~23 let; zbytek hlavně zpustlý grunt (náhodný bot bez plánování ~7 %) |
 | všechny | s obchodováním | mírné zlepšení, obchod hru nerozbíjí |
-| Panovník (po ekonomice, 10 krajů) | náhodné volby | zlatý věk ~30 %, kolaps ~43 %, přežije ~26 % (zlatý věk chce všech 10 krajů) |
-| Šlechtic (po kariéře) | ambice 1, náhodná korouhev | trůn ~40 %, Pán země ~20 %, Maršálek ~3 %, poprava ~20 % |
+| Panovník (po ekonomice, 10 krajů) | náhodné volby | zlatý věk ~35 %, kolaps ~34 %, přežije ~31 % |
+| Šlechtic (po kariéře) | ambice 1, náhodná korouhev | trůn ~45 %, Maršálek ~10 %, Pán země ~6 %, poprava ~25 % |
+| Šlechtic, cílený hráč (`tools/sim/sim_career.mjs <cesta>`) | drží se cesty, staví, najímá | Meč koruny: Maršálek ~50 %; Pán země: ~70 %; Koruna: trůn ~59 % |
 
 Hlavní páky: šance u `n_smrt_krale` (Šlechtic), ceny `s_vykup` a `s_zemansky_statek`
 a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `processTurnEconomy`.

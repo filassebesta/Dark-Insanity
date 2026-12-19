@@ -1430,3 +1430,14 @@ kbd {
 .banner-meta { font-size: .72rem; color: var(--paper-3); }
 .map-owner { display: flex; align-items: center; gap: .6rem; margin: .2rem 0 .4rem; }
 .map-owner svg { width: 40px; height: 56px; flex-shrink: 0; }
+.goal-list { list-style: none; margin: .3rem 0 .4rem; padding: 0; font-size: .9rem; }
+.goal-list li { padding: .12rem 0; color: var(--ink-soft); }
+.goal-list li.ok { color: #3f6b34; }
+.goal-list li.head { font-family: var(--font-caps); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint); margin-top: .4rem; }
+.event-banners:empty { display: none; }
+.map-sit circle { fill: #7a2a1e; stroke: #e6c992; stroke-width: 2; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.map-sit.good circle { fill: #4d6b2e; }
+.map-sit text { fill: #f4ead2; font-size: 19px; text-anchor: middle; pointer-events: none; }
+.map-sit .sit-label { font-family: var(--font-caps); font-size: 16px; letter-spacing: .06em; fill: #f4ead2; paint-order: stroke; stroke: rgba(30,20,10,.85); stroke-width: 3px; }
+.map-sit { cursor: pointer; animation: sit-pulse 2.4s ease-in-out infinite; }
+@keyframes sit-pulse { 50% { opacity: .75; } }

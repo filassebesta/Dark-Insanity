@@ -111,6 +111,42 @@ function generalCard(state, g, hired) {
   </div>`;
 }
 
+/** What the house needs for its next step: shown so the player knows where the path leads. */
+export function careerGoal(state) {
+  const m = ensureMilitary(state);
+  const r = state.resources;
+  const path = state.noble?.path;
+  const lands = state.provinces.filter((p) => p.owner === 'player' && !p.lost).length;
+  const have = (ok, text) => `<li class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${text}</li>`;
+  const goals = [];
+  if (!path) {
+    goals.push(have(false, 'Rozcestí rodu přijde, až bude rod pevně v sedle (zhruba od 2. roku).'));
+  } else if (path === 'general') {
+    if (m.rank <= 1) {
+      goals.push('<li class="head">Zemský hejtman</li>', have(m.renown >= 20, `sláva vojevůdce 20 (máš ${m.renown})`), have(r.favor >= 45, `přízeň krále 45 (máš ${r.favor})`));
+      goals.push(have(false, 'slávu přinášejí vyhrané bitvy a trestné výpravy'));
+    } else if (m.rank === 2) {
+      goals.push('<li class="head">Maršálek království</li>', have(m.renown >= 40, `sláva vojevůdce 40 (máš ${m.renown})`), have(r.favor >= 50, `přízeň krále 50 (máš ${r.favor})`));
+    } else if (!m.war && !state.flags.won_general) {
+      goals.push('<li class="head">Válka</li>', have(false, 'Východní marky se chystají. Drž vojsko silné a vojevůdce po ruce.'));
+    } else if (m.war) {
+      goals.push('<li class="head">Válka s Východními markami</li>', have(false, `fáze ${Math.min(4, m.war.stage + 1)}/4 · stav ${m.war.score > 0 ? '+' : ''}${m.war.score} (vítězství chce aspoň +2)`));
+    } else goals.push(have(true, 'Válka vyhrána. Rod je mečem koruny.'));
+  } else if (path === 'magnate') {
+    const rank = powerRanking(state).findIndex((x) => x.player) + 1;
+    goals.push('<li class="head">Pán země</li>', have(lands >= MAGNATE_LANDS, `${MAGNATE_LANDS} panství (máš ${lands})`), have(rank === 1, `nejmocnější rod (jsi ${rank}.)`),
+      have((m.magnateStreak || 0) >= MAGNATE_SEASONS, `vydržet ${MAGNATE_SEASONS} období v řadě (${m.magnateStreak || 0})`));
+    if (!state.flags.coalition_faced) goals.push(have(false, 'Pozor: ostatní rody se jednou spojí proti tobě.'));
+  } else if (path === 'crown') {
+    goals.push('<li class="head">Cesta ke koruně</li>', have(state.noble.plot >= 3, `spiknutí ${state.noble.plot}/3`), have(state.noble.secrets >= 1, `tajemství v rukou: ${state.noble.secrets}`),
+      have(state.houses.some((h) => h.ally), 'spojenci mezi rody'), have(!!state.flags.royal_match, 'sňatek s korunou posílí nárok'));
+  }
+  if (!state.pact) {
+    goals.push('<li class="head">Korouhev</li>', have(false, 'Spojence si vybereš, až budeš velmož, zemský hejtman nebo budeš držet 2 panství.'));
+  }
+  return `<ul class="goal-list">${goals.join('')}</ul>`;
+}
+
 export function renderArmyPanel(state) {
   const host = document.getElementById('army-body');
   if (!host || !state) return;
@@ -130,6 +166,7 @@ export function renderArmyPanel(state) {
       ${path === 'general' ? `<div class="stat-bar-row"><span class="label">Sláva</span><div class="stat-bar"><div class="stat-bar-fill loyalty" style="width:${m.renown}%"></div></div><span>${m.renown}</span></div>` : ''}
       ${m.war ? `<p class="house-text"><strong>Válka s Východními markami</strong> · fáze ${m.war.stage + 1}/4 · stav ${sign(m.war.score)}</p>` : ''}
       ${path === 'magnate' ? `<p class="house-text">Panství: ${lands}/${MAGNATE_LANDS} · nejmocnější rod ${m.magnateStreak || 0}/${MAGNATE_SEASONS} období v řadě.</p>` : ''}
+      <h4 class="sub">Další krok</h4>${careerGoal(state)}
       <h4 class="sub">Moc rodů</h4><ol class="ranking">${ranking}</ol>
     </div>`;
   }

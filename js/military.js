@@ -252,8 +252,8 @@ export function powerRanking(state) {
   return list.sort((a, b) => b.power - a.power);
 }
 
-export const MAGNATE_LANDS = 4;
-export const MAGNATE_SEASONS = 8;
+export const MAGNATE_LANDS = 5;
+export const MAGNATE_SEASONS = 12;
 
 /** Seasons in a row the house has been the mightiest with enough land (the magnate's win). */
 export function updateMagnate(state) {
@@ -262,6 +262,8 @@ export function updateMagnate(state) {
   const top = powerRanking(state)[0];
   const m = ensureMilitary(state);
   m.magnateStreak = lands >= MAGNATE_LANDS && top.player ? (m.magnateStreak || 0) + 1 : 0;
+  // the other houses will not watch a new power rise: once, they band together
+  if (m.magnateStreak === 4 && !state.flags.coalition_faced && !state.pendingEvent) state.pendingEvent = 'm_koalice';
   return m.magnateStreak;
 }
 

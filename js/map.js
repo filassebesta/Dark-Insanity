@@ -255,6 +255,7 @@ function render() {
       <g class="map-routes${layers.routes ? ' show' : ''}">${Object.entries(ROUTES).map(([key, r]) => routePath(key, r)).join('')}</g>
       <g class="map-trade${layers.trade ? ' show' : ''}">${tradeLayer()}</g>
       <g class="map-overlays">${overlays()}</g>
+      <g class="map-situations">${situationMarkers()}</g>
       <g class="map-labels">${Object.entries(PROVINCES).map(([id, p]) => provinceLabel(id, p)).join('')}</g>
       <g class="map-features">${Object.entries(FEATURES).map(([id, f]) => featureMarker(id, f)).join('')}</g>
       <g class="map-markets${layers.trade ? ' show' : ''}">${marketMarkers()}</g>
@@ -352,6 +353,21 @@ function overlays() {
       </g>`;
     }
     return out;
+  }).join('');
+}
+
+const SIT_ICON = { neuroda: '🌾', sucho: '☀', mor_dobytka: '☠', lozisko: '⛏', stavka: '⚒', povoden: '≈', stribrna_horecka: '✦' };
+
+/** A wax-seal marker on every land where something is happening right now. */
+function situationMarkers() {
+  return activeSituations(state).filter((x) => x.prov && PROVINCES[x.prov]).map((x) => {
+    const [lx, ly] = PROVINCES[x.prov].labelAt;
+    const good = ['lozisko', 'stribrna_horecka'].includes(x.key);
+    return `<g class="map-sit ${good ? 'good' : 'bad'}" data-province="${x.prov}" transform="translate(${lx} ${ly + 50})">
+      <title>${esc(SITUATIONS[x.key].title)}: ${esc(situationText(state, x))}</title>
+      <circle r="20"/><text y="6">${SIT_ICON[x.key] || '!'}</text>
+      <text class="sit-label" y="40">${esc(SITUATIONS[x.key].title)}</text>
+    </g>`;
   }).join('');
 }
 

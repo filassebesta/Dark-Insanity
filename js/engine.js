@@ -691,6 +691,8 @@ function markEventSeen(state, event) {
   if (!state.usedEvents.includes(event.id)) state.usedEvents.push(event.id);
   state.eventHistory = state.eventHistory || {};
   state.eventHistory[event.id] = state.turn;
+  state.eventCounts = state.eventCounts || {};
+  state.eventCounts[event.id] = (state.eventCounts[event.id] || 0) + 1;
   state.lastEventId = event.id;
   if (event.markSeen) event.markSeen(state);
 }
@@ -782,12 +784,15 @@ export function pickNextEvent(state) {
   if (!available.length || (quietAllowed && Math.random() < QUIET_CHANCE)) {
     return quietAllowed || !available.length ? QUIET_EVENT : available[0];
   }
-  // weighted draw: consequence events (weight 3) surface sooner than ordinary ones
-  const total = available.reduce((sum, e) => sum + (e.weight ?? 1), 0);
+  // weighted draw: consequence events (weight 3) surface sooner than ordinary ones;
+  // what the player has seen many times steps back so fresh stories come first
+  const counts = state.eventCounts || {};
+  const freshness = (e) => (e.weight ?? 1) / (1 + 0.5 * (counts[e.id] || 0));
+  const total = available.reduce((sum, e) => sum + freshness(e), 0);
   let roll = Math.random() * total;
   let event = available[available.length - 1];
   for (const e of available) {
-    roll -= e.weight ?? 1;
+    roll -= freshness(e);
     if (roll <= 0) { event = e; break; }
   }
   if (event.onPick) event.onPick(state); // e.g. a buyer asking for whatever fills the warehouse

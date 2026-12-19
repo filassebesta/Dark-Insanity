@@ -24,7 +24,7 @@ const rivalOfAlly = (s) => {
 export const CAREER_EVENTS = [
   // ===================== THE CROSSROADS =====================
   {
-    id: 'n_rozcesti', scenario: S, cooldown: 16, minTurn: 6, weight: 3,
+    id: 'n_rozcesti', image: 'assets/events/n_hostina_rodu.jpg', scenario: S, cooldown: 16, minTurn: 6, weight: 3,
     requires: (s) => s.noble && !path(s) && s.king && s.king.alive,
     title: 'Kudy povede rod',
     text: 'Večer u krbu, víno, které nikdo nepije. {spouse.name} se dívá do ohně a ptá se na to, na co se {ruler.name} ptá {R:sám|sama} sebe: rod {dynastyName} má tvrz, jméno a pár let klidu. Ale co dál? Meč krále, půda, nebo koruna sama?',
@@ -62,7 +62,7 @@ export const CAREER_EVENTS = [
 
   // ===================== THE KING'S SWORD (general) =====================
   {
-    id: 'g_lapkove', scenario: S, cooldown: 10, weight: 3,
+    id: 'g_lapkove', image: 'assets/events/lapkove_ve_hvozdu.jpg', scenario: S, cooldown: 12, weight: 2,
     requires: (s) => path(s) === 'general' && mil(s).rank >= 1 && mil(s).rank <= 2,
     music: 'battle',
     title: 'Trestná výprava',
@@ -91,8 +91,8 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_zemsky_hejtman', scenario: S, oneTime: true, weight: 5,
-    requires: (s) => path(s) === 'general' && mil(s).rank === 1 && mil(s).renown >= 25 && s.resources.favor >= 50,
+    id: 'g_zemsky_hejtman', image: 'assets/events/n_povyseni.jpg', scenario: S, cooldown: 16, weight: 5,
+    requires: (s) => path(s) === 'general' && mil(s).rank === 1 && mil(s).renown >= 20 && s.resources.favor >= 45,
     title: 'Zemské hejtmanství',
     text: 'Král {king.name} si tě předvolal{K:|a} do zbrojnice. „Hejtmanů mám dost. Potřebuji někoho, kdo udrží celý kraj, když tam nebudu.“ Na stole leží listina zemského hejtmana s prázdným místem pro jméno.',
     choices: [
@@ -120,7 +120,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_vzpoura_kraje', scenario: S, cooldown: 12, weight: 2,
+    id: 'g_vzpoura_kraje', image: 'assets/events/zaval_v_dole.jpg', scenario: S, cooldown: 16, weight: 1.5,
     requires: (s) => path(s) === 'general' && mil(s).rank >= 2,
     music: 'battle',
     title: 'Vzpoura ve Stříbrníku',
@@ -149,8 +149,8 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_marsalek', scenario: S, oneTime: true, weight: 6,
-    requires: (s) => path(s) === 'general' && mil(s).rank === 2 && mil(s).renown >= 45 && s.resources.favor >= 55 && s.king && s.king.alive,
+    id: 'g_marsalek', image: 'assets/events/n_urad_u_dvora.jpg', scenario: S, cooldown: 12, weight: 6,
+    requires: (s) => path(s) === 'general' && mil(s).rank === 2 && mil(s).renown >= 40 && s.resources.favor >= 50 && s.king && s.king.alive,
     title: 'Maršálská hůl',
     text: 'Starý maršálek království zemřel v sedle. Král {king.name} musí vybrat nového a u dvora se o hůl perou dva: {ruler.name} z rodu {dynastyName} a mladý pán z rodu Rudých, za kterým stojí kovárny celého Hřebene.',
     choices: [
@@ -158,7 +158,7 @@ export const CAREER_EVENTS = [
         label: 'Připomenout králi vítězství, která vybojoval{R:|a}',
         hintType: 'resource', hintKey: 'prestige',
         isRoll: true, baseChance: 0.35, traitKey: 'eloquence', traitScale: 0.03, resourceKey: 'prestige', resourceScale: 0.5,
-        chanceBonus: (s) => mil(s).renown / 200 + (s.resources.favor - 55) / 200,
+        chanceBonus: (s) => mil(s).renown / 200 + (s.resources.favor - 50) / 200 + (s.eventCounts?.g_marsalek || 0) * 0.08,
         onSuccess: { career: { rank: 3, renown: 10 }, effects: { favor: 6, prestige: 10 }, houseEffects: { rudi: { attitude: -12 } }, chronicle: 'Král podal maršálskou hůl {ruler.name}. Rudí odešli ze sálu bez pozdravu.' },
         onFailure: { effects: { favor: -4, prestige: -4 }, houseEffects: { rudi: { power: 4 } }, chronicle: 'Hůl dostal Rudý. Král řekl, že příště.' },
       },
@@ -180,7 +180,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_valka', scenario: S, weight: 5, cooldown: 20,
+    id: 'g_valka', image: 'assets/events/valka_s_markami.jpg', scenario: S, weight: 5, cooldown: 20,
     requires: (s) => path(s) === 'general' && mil(s).rank === 3 && !mil(s).war && !s.flags.won_general && s.king && s.king.alive,
     music: 'battle',
     title: 'Válka s Východními markami',
@@ -204,7 +204,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_tazeni_1', scenario: S, weight: 8, cooldown: 2,
+    id: 'g_tazeni_1', image: 'assets/events/n_kralovska_bitva.jpg', scenario: S, weight: 8, cooldown: 2,
     requires: (s) => mil(s).war && mil(s).war.stage === 0,
     music: 'battle',
     title: 'Tažení: Brod přes Hornici',
@@ -227,7 +227,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_tazeni_2', scenario: S, weight: 8, cooldown: 2,
+    id: 'g_tazeni_2', image: 'assets/events/obleheni.jpg', scenario: S, weight: 8, cooldown: 2,
     requires: (s) => mil(s).war && mil(s).war.stage === 1,
     music: 'battle',
     title: 'Tažení: Obležení Kamence',
@@ -258,7 +258,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_tazeni_3', scenario: S, weight: 8, cooldown: 2,
+    id: 'g_tazeni_3', image: 'assets/events/valka_s_markami.jpg', scenario: S, weight: 8, cooldown: 2,
     requires: (s) => mil(s).war && mil(s).war.stage === 2,
     music: 'battle',
     title: 'Tažení: Bitva na Vraní pláni',
@@ -288,7 +288,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_mir', scenario: S, weight: 9, cooldown: 2,
+    id: 'g_mir', image: 'assets/events/zajaty_syn_markrabiho.jpg', scenario: S, weight: 9, cooldown: 2,
     requires: (s) => mil(s).war && mil(s).war.stage >= 3,
     title: 'Konec války',
     text: 'Posel markrabat přijel do tábora s otevřeným hledím. Válka skončila tak, jak skončila: {R:maršálek|maršálka} {ruler.name} teď rozhodne, co si koruna odnese domů.',
@@ -321,7 +321,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'g_kralova_zarlivost', scenario: S, cooldown: 20, weight: 2,
+    id: 'g_kralova_zarlivost', image: 'assets/events/n_kralova_navsteva.jpg', scenario: S, cooldown: 20, weight: 2,
     requires: (s) => path(s) === 'general' && mil(s).rank >= 2 && mil(s).renown >= 55 && s.king && s.king.alive,
     title: 'Král se bojí svého meče',
     text: 'Na hostině připili vojáci {ruler.name} dřív než králi. {K:Král|Královna} {king.name} se usmál{K:|a} a pak dlouho mlčel{K:|a}. Druhý den přišel list: „Vojsko je koruny, ne tvoje.“',
@@ -353,7 +353,7 @@ export const CAREER_EVENTS = [
 
   // ===================== MASTER OF THE LAND (magnate) =====================
   {
-    id: 'm_zadluzeny_rod', scenario: S, cooldown: 10, weight: 3,
+    id: 'm_zadluzeny_rod', image: 'assets/events/n_pujcka_rodu.jpg', scenario: S, cooldown: 14, weight: 2,
     requires: (s) => path(s) === 'magnate' && s.resources.gold >= 25,
     target: (s) => weakestHouse(s),
     title: 'Rod na mizině',
@@ -390,7 +390,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'm_vena', scenario: S, cooldown: 14, weight: 2,
+    id: 'm_vena', image: 'assets/events/n_snatkova_nabidka.jpg', scenario: S, cooldown: 14, weight: 2,
     requires: (s) => path(s) === 'magnate' && s.heir && s.heir.alive && !s.heir.spouse && s.heir.age >= 15,
     target: (s) => weakestHouse(s, 45),
     title: 'Dědička s věnem',
@@ -421,7 +421,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'm_soukroma_valka', scenario: S, cooldown: 12, weight: 2,
+    id: 'm_soukroma_valka', image: 'assets/events/n_najezd_rodu.jpg', scenario: S, cooldown: 12, weight: 2,
     requires: (s) => path(s) === 'magnate' && s.resources.army >= 30 && s.resources.favor >= 30,
     target: (s) => weakestHouse(s, -1, 40),
     music: 'battle',
@@ -452,7 +452,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'm_kralovske_leno', scenario: S, cooldown: 16, weight: 2,
+    id: 'm_kralovske_leno', image: 'assets/events/n_koupe_titulu.jpg', scenario: S, cooldown: 16, weight: 2,
     requires: (s) => path(s) === 'magnate' && s.resources.favor >= 68 && lands(s) < MAGNATE_LANDS + 1 && s.king && s.king.alive,
     target: (s) => weakestHouse(s, -1, 45),
     title: 'Králův dar',
@@ -476,7 +476,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'm_osadnici', scenario: S, cooldown: 10,
+    id: 'm_osadnici', image: 'assets/events/uprchlici.jpg', scenario: S, cooldown: 16,
     requires: (s) => path(s) === 'magnate',
     title: 'Osadníci ze severu',
     text: 'Ze Severních pustin přišly stovky lidí s vozy, dobytkem a sekerami. Hledají půdu, kde by mohli klučit les a stavět vsi. Za deset let svobody od roboty slibují, že pak budou platit jako všichni.',
@@ -504,7 +504,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'm_zarlivost_rodu', scenario: S, cooldown: 14, weight: 3,
+    id: 'm_zarlivost_rodu', image: 'assets/events/hostina_slechty.jpg', scenario: S, cooldown: 14, weight: 3,
     requires: (s) => path(s) === 'magnate' && lands(s) >= 3,
     title: 'Rody se spojily',
     text: 'Velké rody se sjely na hostinu, na kterou rod {dynastyName} pozván nebyl. Ráno odjížděli s listinou, pod kterou je pět pečetí. Chtějí od krále, aby rod {dynastyName} vrátil, co si vzal.',
@@ -535,9 +535,56 @@ export const CAREER_EVENTS = [
     ],
   },
 
+  {
+    id: 'm_koalice', image: 'assets/events/n_najezd_rodu.jpg', scenario: S, forced: true, music: 'battle',
+    title: 'Koalice rodů',
+    text: 'Stalo se, čeho se rod {dynastyName} bál. Velké rody zapomněly na staré spory a táhnou spolu: korouhve z hor, z blat i z vinic stojí na hranici tvých panství. Posel nese jediný požadavek — vrať, co sis vzal{R:|a}, nebo o to přijdeš i se jménem.',
+    choices: [
+      {
+        label: 'Postavit se koalici v poli',
+        hintType: 'resource', hintKey: 'army', war: true,
+        isRoll: true, baseChance: 0.34, traitKey: 'strength', traitScale: 0.03, resourceKey: 'army', resourceScale: 0.6,
+        onSuccess: { effects: { army: -10, prestige: 14 }, hiddenEffects: { setFlag: 'coalition_faced' }, houseEffects: { '*': { power: -8, attitude: -6 } }, chronicle: 'Koalice se rozbila o korouhve rodu {dynastyName}. Od toho dne nikdo nepochybuje, kdo je v zemi nejmocnější.' },
+        onFailure: { effects: { army: -14, prestige: -8 }, loseProvince: 'newest', chronicle: 'Koalice zvítězila. Rod {dynastyName} musel vydat panství a začít znovu.' },
+      },
+      {
+        label: 'Rozbít koalici zlatem a sliby',
+        hintType: 'resource', hintKey: 'gold',
+        requires: (s) => s.resources.gold >= 30,
+        isRoll: true, baseChance: 0.5, traitKey: 'intelligence', traitScale: 0.04,
+        onSuccess: { effects: { gold: -30 }, hiddenEffects: { setFlag: 'coalition_faced' }, houseEffects: { '*': { attitude: 4 } }, traitGain: 'intelligence', chronicle: 'Za týden táhly korouhve koalice každá jiným směrem. Zlato rodu {dynastyName} umí víc než meče.' },
+        onFailure: { effects: { gold: -30, prestige: -4 }, loseProvince: 'newest', chronicle: 'Rody zlato vzaly a stejně udeřily. Rod {dynastyName} přišel o panství i o pokladnu.' },
+      },
+      {
+        label: 'Svolat spojence pod korouhví',
+        hintType: 'resource', hintKey: 'prestige',
+        requires: (s) => !!allyHouse(s),
+        isRoll: true, baseChance: 0.55, traitKey: 'eloquence', traitScale: 0.03,
+        onSuccess: { effects: { army: -4, prestige: 8 }, hiddenEffects: { setFlag: 'coalition_faced' }, houseEffects: { allies: { attitude: 6, power: 4 }, '*': { power: -4 } }, chronicle: 'Spojenec přitáhl včas. Koalice se nechtěla bít se dvěma korouhvemi a rozešla se.' },
+        onFailure: { houseEffects: { allies: { attitude: -10 } }, loseProvince: 'newest', chronicle: 'Spojenec nepřišel. Rod {dynastyName} stál sám a prohrál.' },
+      },
+      {
+        label: 'Prosit krále o ochranu',
+        hintType: 'resource', hintKey: 'favor',
+        requires: (s) => s.resources.favor >= 55 && s.king && s.king.alive,
+        effects: { favor: -22, legitimacy: -4 },
+        hiddenEffects: { setFlag: 'coalition_faced' },
+        chronicle: 'Král {king.name} zakázal rodům válku. Rod {dynastyName} je v bezpečí, ale teď ví, komu za to vděčí.',
+      },
+      {
+        label: 'Vrátit poslední panství a uzavřít mír',
+        hintType: 'trait', hintKey: 'patience',
+        loseProvince: 'newest',
+        effects: { prestige: -6 },
+        houseEffects: { '*': { attitude: 10 } },
+        chronicle: 'Rod {dynastyName} vrátil panství bez boje. Rody se rozjely domů, ale zapamatovaly si, jak blízko byl.',
+      },
+    ],
+  },
+
   // ===================== THE BANNER (pact) =====================
   {
-    id: 'k_korouhve', scenario: S, forced: true, banners: true,
+    id: 'k_korouhve', image: 'assets/events/vojenska_prehlidka.jpg', scenario: S, forced: true, banners: true,
     title: 'Korouhve krajů',
     text: 'Rod {dynastyName} vystoupal tak vysoko, že ho už nikdo nepřehlíží. Na nádvoří čekají poslové všech velkých rodů i koruny, každý s korouhví svého kraje. Kdo se postaví vedle tebe, bude tvým spojencem — a jeho nepřítel tvým nepřítelem. Vyber korouhev.',
     choices: [
@@ -552,7 +599,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'k_spojenec_zada', scenario: S, cooldown: 10, weight: 2,
+    id: 'k_spojenec_zada', image: 'assets/events/n_nabidka_spojenectvi.jpg', scenario: S, cooldown: 18, weight: 1.2,
     requires: (s) => !!allyHouse(s),
     title: 'Spojenec volá',
     text: '{pact.headTitle} {pact.head} z rodu {pact.name} posílá posla s krví na plášti. {rival.short} táhnou na {pact.land} a spojenec připomíná přísahu pod korouhvemi.',
@@ -580,7 +627,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'k_dar_spojence', scenario: S, cooldown: 12,
+    id: 'k_dar_spojence', image: 'assets/events/n_hostina_rodu.jpg', scenario: S, cooldown: 18,
     requires: (s) => !!allyHouse(s) && s.houses.some((h) => h.id === allyHouse(s) && h.attitude >= 60),
     title: 'Dar pod korouhví',
     text: 'Z kraje {pact.land} přijel vůz s dary od rodu {pact.name}. {pact.headTitle} {pact.head} vzkazuje, že přátelství se má zalévat jako vinice.',
@@ -601,7 +648,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'k_rival_utoci', scenario: S, cooldown: 12, weight: 2,
+    id: 'k_rival_utoci', image: 'assets/events/n_najezd_rodu.jpg', scenario: S, cooldown: 16, weight: 1.5,
     requires: (s) => !!rivalOfAlly(s) && s.houses.some((h) => h.id === rivalOfAlly(s) && h.attitude < 45),
     target: (s) => rivalOfAlly(s),
     music: 'battle',
@@ -632,7 +679,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'k_nova_korouhev', scenario: S, cooldown: 24, minTurn: 30,
+    id: 'k_nova_korouhev', image: 'assets/events/n_nabidka_spojenectvi.jpg', scenario: S, cooldown: 40, minTurn: 30, weight: 0.5,
     requires: (s) => !!s.pact && s.turn - (s.pactSince || 0) >= 24,
     title: 'Pod jinou korouhví?',
     text: 'Je to už šest let, co rod {dynastyName} vztyčil korouhev vedle korouhve {pact.short}. Časy se změnily a poslové jiných rodů se ptají, jestli je přísaha pořád svatá.',
@@ -657,7 +704,7 @@ export const CAREER_EVENTS = [
 
   // ===================== GENERALS (king and noble) =====================
   {
-    id: 'v_spor_generalu', scenarios: RULERS, cooldown: 14, weight: 2,
+    id: 'v_spor_generalu', image: 'assets/events/souboj_slechticu.jpg', scenarios: RULERS, cooldown: 22,
     requires: (s) => mil(s).generals && mil(s).generals.length >= 2,
     title: 'Dva vojevůdci, jeden stan',
     text: '{general.name} a druhý z vojevůdců se v táboře pohádali tak, že tasili. Jde o to, kdo povede předvoj — a o ženu z Ústí, o které nikdo nemluví nahlas. Vojáci uzavírají sázky.',
@@ -685,7 +732,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'v_slavny_kondotier', scenarios: RULERS, cooldown: 20, minTurn: 6,
+    id: 'v_slavny_kondotier', image: 'assets/events/potulny_rytir.jpg', scenarios: RULERS, cooldown: 40, minTurn: 6, weight: 0.6,
     requires: (s) => s.resources.gold >= 20,
     title: 'Slavný kondotiér',
     text: 'Do síně vstoupil muž v plátové zbroji z Jižní říše. Vyhrál dvanáct bitev ve třech zemích a teď hledá nového pána. Jeho cena je vysoká a jeho věrnost — jak se říká — trvá, dokud teče zlato.',
@@ -712,7 +759,7 @@ export const CAREER_EVENTS = [
     ],
   },
   {
-    id: 'v_zold', scenarios: RULERS, cooldown: 10, weight: 3,
+    id: 'v_zold', image: 'assets/events/zold.jpg', scenarios: RULERS, cooldown: 10, weight: 3,
     requires: (s) => mil(s).generals && mil(s).generals.length >= 1 && s.resources.gold <= 12,
     title: 'Žold',
     text: 'Vojáci stojí na nádvoří a mlčí. {general.name} {G:přišel|přišla} s tím, na co se nikdo nechce ptát: žold se nevyplácel dvě období. Když nebude zlato, nebude ani vojsko.',

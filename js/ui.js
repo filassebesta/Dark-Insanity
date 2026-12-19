@@ -1,6 +1,7 @@
 import { RESOURCE_DEFS, TRAIT_DEFS, TERRAIN_DEFS, SEASONS, NOBLE_HOUSES, resourceLabel, activeResourceDefs, tierTitle } from './data.js';
 import { interpolate, computeSuccessChance, attitudeLabel, ownProvinces, reignEpithet, decreeAvailable, isBattle } from './engine.js';
-import { leadGeneral } from './military.js';
+import { leadGeneral, ensureMilitary, maxGenerals, hireCost } from './military.js';
+import { ensureEconomy, buildOptions } from './economy.js';
 import { renderBannerChoice, pactBadge } from './panels.js';
 import { bannerSVG } from './heraldry.js';
 import { CROWN_BANNER, dynastyBanner, regionName } from './regions.js';
@@ -147,13 +148,24 @@ export function updateBookTabFlags(state) {
   const mapTab = document.querySelector('.book-tab[data-panel="map"]');
   mapTab.classList.toggle('flagged', anyUnrest);
   const armyTab = document.querySelector('.book-tab[data-panel="army"]');
-  if (armyTab) armyTab.hidden = state.scenario === 'sedlak';
+  if (armyTab) {
+    armyTab.hidden = state.scenario === 'sedlak';
+    const m = state.scenario === 'sedlak' ? null : ensureMilitary(state);
+    const canHire = m && m.generals.length < maxGenerals(state) && m.candidates.some((g) => state.resources.gold >= hireCost(g) + 5);
+    armyTab.classList.toggle('has-decree', !!canHire);
+    armyTab.title = canHire ? 'Někdo hledá službu ve tvém vojsku' : '';
+  }
   const treasuryTab = document.querySelector('.book-tab[data-panel="treasury"]');
   if (treasuryTab) {
     treasuryTab.textContent = state.scenario === 'sedlak' ? 'Hospodářství' : 'Pokladna';
     document.getElementById('treasury-title').textContent = treasuryTab.textContent;
     const loans = state.economy ? state.economy.loans : [];
     treasuryTab.classList.toggle('flagged', loans.some((l) => l.due - state.turn <= 1) || state.resources.gold < 10);
+    const eco = ensureEconomy(state);
+    const lands = state.scenario === 'sedlak' ? ['farm'] : ownProvinces(state).filter((p) => !p.lost).map((p) => p.id);
+    const canBuild = !eco.construction.length && lands.some((id) => buildOptions(state, id).some((o) => !o.why && state.resources.gold >= o.cost + 10));
+    treasuryTab.classList.toggle('has-decree', canBuild);
+    treasuryTab.title = canBuild ? 'Je na co stavět' : '';
   }
   mapTab.classList.toggle('has-decree', decreeAvailable(state));
   mapTab.title = decreeAvailable(state) ? 'Letos můžeš vydat výnos' : '';
@@ -256,6 +268,7 @@ export function triggerCardEntrance() {
 
 function resetOutcomeBlocks() {
   document.getElementById('event-extra').innerHTML = '';
+  document.getElementById('event-banners').innerHTML = '';
   clearCouncil();
   document.getElementById('outcome-label').hidden = true;
   document.getElementById('outcome-effects').hidden = true;
@@ -301,7 +314,7 @@ export function renderEventCard(state, event, handlers) {
 
   // the banner choice: the great houses and the crown, each as a banner to pick
   if (event.banners) {
-    const host = document.getElementById('event-extra');
+    const host = document.getElementById('event-banners');
     renderBannerChoice(state, host, (id) => handlers.onBannerSelected(id));
   }
 
@@ -392,6 +405,7 @@ export function renderOutcome(state, result, onContinue) {
   triggerCardEntrance();
   clearCouncil();
   document.getElementById('event-extra').innerHTML = '';
+  document.getElementById('event-banners').innerHTML = '';
 
   const labelEl = document.getElementById('outcome-label');
   const label = OUTCOME_LABELS[result.outcome];
@@ -579,13 +593,16 @@ const ENDING_TITLES = {
   magnate: 'Pán země',
 };
 
+// endings without their own painting yet borrow a fitting one
+const ENDING_FALLBACK = { general: ['assets/events/vojenska_prehlidka.jpg'], magnate: ['assets/endings/ending_golden_age.jpg'] };
+
 // endings after which the same save carries on one step higher
 const CONTINUE_LABELS = { crowned: 'Vládnout jako panovník', ennobled: 'Pokračovat jako šlechtic', general: 'Psát kroniku dál', magnate: 'Psát kroniku dál' };
 
 export function renderEndingScreen(state, gameOver) {
   const screen = document.getElementById('screen-ending');
   screen.style.removeProperty('--backdrop');
-  firstExistingImage([`assets/endings/ending_${gameOver.type}.jpg`, `assets/endings/ending_${gameOver.type}.png`], null).then((src) => {
+  firstExistingImage([`assets/endings/ending_${gameOver.type}.jpg`, `assets/endings/ending_${gameOver.type}.png`, ...(ENDING_FALLBACK[gameOver.type] || [])], null).then((src) => {
     // absolute URL: a url() inside a custom property resolves against the stylesheet, not the page
     if (src) screen.style.setProperty('--backdrop', `url("${new URL(src, document.baseURI).href}")`);
   });

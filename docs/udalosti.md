@@ -2,7 +2,7 @@
 
 Vygenerováno z `js/events*.js`. Jména v hranatých závorkách hra doplní podle aktuálního stavu.
 
-Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scénář **Sedlák**: 47 (počty včetně společných rodinných, obchodních a povahových událostí) · Rodina: 9 · Krize a ozvěny zvlášť · Ekonomika a doba: 20 · Kariéra, korouhve a vojevůdci: 25.
+Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scénář **Sedlák**: 47 (počty včetně společných rodinných, obchodních a povahových událostí) · Rodina: 9 · Krize a ozvěny zvlášť · Ekonomika a doba: 20 · Kariéra, korouhve a vojevůdci: 26.
 
 ## Scénář Panovník
 
@@ -2072,7 +2072,19 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 2. Postavit se jim s vojskem za zády *(riskantní volba)*
 3. Vrátit jedno panství a koupit si klid
 
-### 18. Korouhve krajů  `k_korouhve`
+### 18. Koalice rodů  `m_koalice`
+
+*Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+
+> Stalo se, čeho se rod [rod] bál. Velké rody zapomněly na staré spory a táhnou spolu: korouhve z hor, z blat i z vinic stojí na hranici tvých panství. Posel nese jediný požadavek — vrať, co sis vzal, nebo o to přijdeš i se jménem.
+
+1. Postavit se koalici v poli *(riskantní volba)*
+2. Rozbít koalici zlatem a sliby *(riskantní volba)* *(jen za podmínky)*
+3. Svolat spojence pod korouhví *(riskantní volba)* *(jen za podmínky)*
+4. Prosit krále o ochranu *(jen za podmínky)*
+5. Vrátit poslední panství a uzavřít mír
+
+### 19. Korouhve krajů  `k_korouhve`
 
 *Šlechtic · vynucená (spouští ji doba nebo kariéra) · výběr korouhví*
 
@@ -2081,7 +2093,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 - *(výběr jedné z osmi korouhví: koruna a sedm velkých rodů)*
 1. Zatím se k nikomu nepřidat
 
-### 19. Spojenec volá  `k_spojenec_zada`
+### 20. Spojenec volá  `k_spojenec_zada`
 
 *Šlechtic*
 
@@ -2091,7 +2103,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 2. Poslat zlato místo mužů
 3. Vymluvit se
 
-### 20. Dar pod korouhví  `k_dar_spojence`
+### 21. Dar pod korouhví  `k_dar_spojence`
 
 *Šlechtic*
 
@@ -2100,7 +2112,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 1. Přijmout dar a uspořádat hostinu
 2. Požádat místo darů o vojevůdce
 
-### 21. Nepřítel tvého spojence  `k_rival_utoci`
+### 22. Nepřítel tvého spojence  `k_rival_utoci`
 
 *Šlechtic*
 
@@ -2110,7 +2122,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 2. Zavolat spojence na pomoc
 3. Nabídnout náhradu a smír
 
-### 22. Pod jinou korouhví?  `k_nova_korouhev`
+### 23. Pod jinou korouhví?  `k_nova_korouhev`
 
 *Šlechtic*
 
@@ -2119,7 +2131,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 1. Zůstat věrný spojenectví
 2. Spojenectví rozvázat a vybrat jinou korouhev
 
-### 23. Dva vojevůdci, jeden stan  `v_spor_generalu`
+### 24. Dva vojevůdci, jeden stan  `v_spor_generalu`
 
 *Panovník, Šlechtic*
 
@@ -2129,7 +2141,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 2. Potrestat oba stejně
 3. Uspořádat turnaj a nechat je to vybojovat
 
-### 24. Slavný kondotiér  `v_slavny_kondotier`
+### 25. Slavný kondotiér  `v_slavny_kondotier`
 
 *Panovník, Šlechtic*
 
@@ -2139,7 +2151,7 @@ Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta,
 2. Nechat ho vycvičit důstojníky
 3. Poslat ho pryč
 
-### 25. Žold  `v_zold`
+### 26. Žold  `v_zold`
 
 *Panovník, Šlechtic*
 

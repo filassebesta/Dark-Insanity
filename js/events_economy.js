@@ -13,7 +13,7 @@ const hasLoans = (s) => (s.economy?.loans || []).length > 0;
 export const ECONOMY_EVENTS = [
   // ===================== HARD TIMES (situations) =====================
   {
-    id: 'e_neuroda', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_neuroda', image: 'assets/events/n_spatna_uroda.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Neúroda v kraji {province.name}',
     text: 'Zrno zplanulo na polích a v kraji {province.name} se mele kůra s otrubami. Obilí po celé zemi zdražuje a kupci v Brodu si mnou ruce. Lidé se dívají k {R:pánovi|paní}, který má sýpky.',
     choices: [
@@ -50,7 +50,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_sucho', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_sucho', image: 'assets/events/sucho.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Sucho',
     text: 'Od jara nespadla kapka. Brodnice je mělká, že se dá přejít suchou nohou, studny ve vsích vysychají a dobytek bučí žízní. Kněží volají k modlitbám, stavitelé ke studnám.',
     choices: [
@@ -77,7 +77,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_mor_dobytka', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_mor_dobytka', image: 'assets/events/hladomor.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Mor dobytka',
     text: 'V kraji {province.name} padají krávy a ovce, jako by je kosil neviditelný sedlák. Pastýři pálí mršiny na hranicích a sousední kraje zavírají cesty pro dobytek.',
     choices: [
@@ -107,7 +107,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_lozisko', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_lozisko', image: 'assets/events/stribrna_zila.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Nová žíla v kraji {province.name}',
     text: 'Horníci v kraji {province.name} narazili na žílu tak bohatou, že se kámen leskne i ve tmě. Na místo se už sjíždějí kupci, dobrodruzi a lidé, kteří s krumpáčem nikdy nepracovali.',
     choices: [
@@ -136,7 +136,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_pirati', scenarios: RULERS, forced: true,
+    id: 'e_pirati', image: 'assets/events/pirati.jpg', scenarios: RULERS, forced: true,
     title: 'Černé plachty',
     text: 'Na Šedém moři se objevily lodě bez vlajky. Přepadly dvě kupecké lodě u Pobřežní marky a třetí odvlekly i s posádkou. Kapitáni odmítají vyplout a clo z přístavů vysychá.',
     choices: [
@@ -170,7 +170,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_mince', scenarios: RULERS, forced: true,
+    id: 'e_mince', image: 'assets/events/zlodej_v_pokladne.jpg', scenarios: RULERS, forced: true,
     title: 'Lehká mince',
     text: 'Po zemi koluje mince, ve které je víc mědi než stříbra. Kupci zdražují, sedláci nechtějí brát peníze za zrno a {chancellor.title} {chancellor.name} hlásí, že daně sice přicházejí, ale nejsou nic platné.',
     choices: [
@@ -214,7 +214,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_cechy', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_cechy', image: 'assets/events/stavka_cechu.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Cechy zavřely dílny',
     text: 'Tkalci, kováři a soukeníci v kraji {province.name} zavřeli dílny. Mistři cechů chtějí právo volit radu, nižší poplatky a zákaz cizích řemeslníků. Dokud to nedostanou, nikdo v kraji nic nevyrobí.',
     choices: [
@@ -245,7 +245,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_povoden', scenarios: RULERS, forced: true, situation: true,
+    id: 'e_povoden', image: 'assets/events/povoden.jpg', scenarios: RULERS, forced: true, situation: true,
     title: 'Velká voda',
     text: 'Jarní tání zvedlo Brodnici z koryta. Kraj {province.name} je pod vodou, mosty odneslo a lidé sedí na střechách s tím, co stihli zachránit.',
     choices: [
@@ -273,7 +273,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_horecka', scenarios: ['panovnik'], forced: true,
+    id: 'e_horecka', image: 'assets/events/stribrna_zila.jpg', scenarios: ['panovnik'], forced: true,
     title: 'Stříbrná horečka',
     text: 'Ve Stříbrné Kotlině se našlo stříbro v potocích. Ze všech krajů se tam hrnou lidé s rýči a pánvemi, pole zůstávají neoraná a ve Stříbrníku se za noc postaví víc krčem než za rok kostelů.',
     choices: [
@@ -301,7 +301,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_veritele', scenarios: RULERS, forced: true,
+    id: 'e_veritele', image: 'assets/events/lichvar_splatka.jpg', scenarios: RULERS, forced: true,
     requires: hasLoans,
     title: 'Věřitelé u brány',
     text: 'Posel {loan.name} přijel s listinou a s ozbrojenou družinou. Dluh narostl na {loan.sum} a věřitelé už nechtějí sliby. Buď peníze, nebo zástava — a zástavou bývá půda.',
@@ -333,7 +333,7 @@ export const ECONOMY_EVENTS = [
 
   // ===================== EVERYDAY BUSINESS =====================
   {
-    id: 'e_mestska_prava', scenarios: RULERS, cooldown: 14, minTurn: 4,
+    id: 'e_mestska_prava', image: 'assets/events/n_trzni_pravo.jpg', scenarios: RULERS, cooldown: 14, minTurn: 4,
     target: (s) => ownLand(s)?.id,
     title: 'Městská práva',
     text: 'Konšelé z největšího města v kraji {province.name} přišli s měšcem a s prosbou: chtějí městská práva, vlastní soud, trh a hradby. Za to nabízejí stříbro hned a poslušnost navždy.',
@@ -362,7 +362,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_stavitel', scenarios: RULERS, cooldown: 16, minTurn: 3,
+    id: 'e_stavitel', image: 'assets/events/katedrala.jpg', scenarios: RULERS, cooldown: 16, minTurn: 3,
     title: 'Mistr stavitel',
     text: 'Ke dvoru dorazil mistr stavitel Kryštof z Jižní říše, který stavěl mosty přes moře a věže do mraků. Za poloviční cenu nabízí postavit, co {R:pán|paní} bude chtít. Jen musí začít hned.',
     choices: [
@@ -396,7 +396,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_vybercich', scenarios: RULERS, cooldown: 14, minTurn: 5,
+    id: 'e_vybercich', image: 'assets/events/n_kraluv_vybirci.jpg', scenarios: RULERS, cooldown: 14, minTurn: 5,
     title: 'Výběrčí, kteří kradou',
     text: '{chancellor.Title} {chancellor.name} položil{C:|a} na stůl dvě knihy. V jedné je, kolik daní vybrali výběrčí, ve druhé, kolik jich došlo do pokladny. Čísla se neshodují ani zdaleka.',
     choices: [
@@ -423,7 +423,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_kupecka_spolecnost', scenarios: RULERS, cooldown: 18, minTurn: 6,
+    id: 'e_kupecka_spolecnost', image: 'assets/events/kupecka_gilda.jpg', scenarios: RULERS, cooldown: 18, minTurn: 6,
     requires: (s) => s.resources.gold >= 18,
     title: 'Podíl v kupecké společnosti',
     text: 'Kupci z Ústí zakládají společnost, která chce posílat lodě až za Jižní říši pro koření a hedvábí. Hledají společníky s vlastním zlatem. Kdo vloží, může zbohatnout — nebo přijít o všechno, co leží na dně moře.',
@@ -451,7 +451,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 'e_padelatel', scenarios: RULERS, cooldown: 20, minTurn: 6,
+    id: 'e_padelatel', image: 'assets/events/ztracena_listina.jpg', scenarios: RULERS, cooldown: 20, minTurn: 6,
     title: 'Penězokaz',
     text: 'Stráže chytily muže, který v klášterním sklepě razil groše z olova potaženého stříbrem. Jsou tak dobré, že je nepoznal ani {chancellor.title}. Muž se třese a nabízí své umění.',
     choices: [
@@ -479,7 +479,7 @@ export const ECONOMY_EVENTS = [
 
   // ===================== THE PEASANT'S HARD TIMES =====================
   {
-    id: 's_e_neuroda', scenario: 'sedlak', forced: true, situation: true,
+    id: 's_e_neuroda', image: 'assets/events/s_spatna_uroda.jpg', scenario: 'sedlak', forced: true, situation: true,
     title: 'Neúroda',
     text: 'Klasy na polích kolem vsi {village} jsou prázdné. Kupci v Brodu chtějí za měřici obilí tolik, co dřív za tři, a {lord.title} {lord.name} přesto čeká na svou dávku.',
     choices: [
@@ -512,7 +512,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 's_e_sucho', scenario: 'sedlak', forced: true, situation: true,
+    id: 's_e_sucho', image: 'assets/events/sucho.jpg', scenario: 'sedlak', forced: true, situation: true,
     title: 'Sucho na gruntu',
     text: 'Studna na dvoře vydává jen bahno a potok za stodolou se proměnil v kamenitou cestu. Dobytek bučí, žito žloutne. Bez vody nebude na podzim co sklízet.',
     choices: [
@@ -539,7 +539,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 's_e_mor_dobytka', scenario: 'sedlak', forced: true, situation: true,
+    id: 's_e_mor_dobytka', image: 'assets/events/hladomor.jpg', scenario: 'sedlak', forced: true, situation: true,
     title: 'Dobytek padá',
     text: 'Sousedovi padly dvě krávy, kovářovi kůň. Na pastvině za vsí leží mršiny a pastýři říkají, že nemoc chodí od stáda ke stádu jako mlha.',
     choices: [
@@ -567,7 +567,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 's_e_mince', scenario: 'sedlak', forced: true,
+    id: 's_e_mince', image: 'assets/events/s_trh.jpg', scenario: 'sedlak', forced: true,
     title: 'Groše, co se ohýbají',
     text: 'Kupec, který koupil tvé zrno, zaplatil groši, které se ohýbají v prstech. Krčmář je bere jen za polovic a {lord.title} {lord.name} chce dávku jen v dobré minci.',
     choices: [
@@ -594,7 +594,7 @@ export const ECONOMY_EVENTS = [
     ],
   },
   {
-    id: 's_e_povoden', scenario: 'sedlak', forced: true, situation: true,
+    id: 's_e_povoden', image: 'assets/events/povoden.jpg', scenario: 'sedlak', forced: true, situation: true,
     title: 'Velká voda',
     text: 'Brodnice se vylila z břehů. Voda stojí na polích, v chlévě je po kolena a sousedé na druhém konci vsi volají o pomoc ze střech.',
     choices: [
