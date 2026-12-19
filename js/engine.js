@@ -21,6 +21,7 @@ import { processPrivileges, applyPrivilegeEffects, flushPrivilegeNews, privilege
 import { empireTokens, empireGenders, processEmpire, empireYear, applyEmpireBranch, heldKeys } from './empire.js';
 import { ensureHouses, housesNeedMending, houseYear, addRel, ageHeirs, takeNextHead, applyHouseFate, heirsLine } from './houses.js';
 import { ensureEconomy, processEconomy, taxTargets, economyTokens, applyEconomyEffects } from './economy.js';
+import { careerTokens, applyCareerEffects, processCareer, generalEdge, pactWarEdge, leadGeneral, generalGender, pathOf } from './career.js';
 import { regencyTokens, startRegency, applyRegencyBranch, processRegency, regencyOn, childRuler, COMING_OF_AGE } from './regency.js';
 
 const TRAIT_MIN = 1;
@@ -78,6 +79,7 @@ export function interpolate(state, text) {
   Object.assign(dict, injuryTokens(state));
   Object.assign(dict, warTokens(state));
   Object.assign(dict, privilegeTokens(state)); // {privilege.name} the right a lord is taking back
+  Object.assign(dict, careerTokens(state)); // {general.name} {rank.title} {pact.short} (career.js)
   Object.assign(dict, economyTokens(state)); // {sit.prov} {loan.name} {loan.sum} (economy.js)
   Object.assign(dict, empireTokens(state), regencyTokens(state));
   const town = ctx.town && settlementDef(ctx.town);
@@ -158,7 +160,7 @@ export function interpolate(state, text) {
     K: king ? king.gender : 'male', F: state.formerKing ? state.formerKing.gender : 'male',
     C: state.lastBirth ? state.lastBirth.gender : 'male',
     B: state.lastBastard ? state.lastBastard.gender : 'male',
-    Q: state.chancellor ? state.chancellor.gender : 'male', V: state.marshal ? state.marshal.gender : 'male', Y: state.spymaster ? state.spymaster.gender : 'male',
+    O: generalGender(state), Q: state.chancellor ? state.chancellor.gender : 'male', V: state.marshal ? state.marshal.gender : 'male', Y: state.spymaster ? state.spymaster.gender : 'male',
     P: (state.pastRulers || []).length ? state.pastRulers.at(-1).gender : 'male',
     // the foreign rulers: {E:…|…} Eastern Marches, {N:…|…} Northern Wastes, {S:…|…} Southern Empire
     E: state.realms?.east?.ruler.gender, N: state.realms?.north?.ruler.gender, S: state.realms?.south?.ruler.gender,
@@ -167,7 +169,7 @@ export function interpolate(state, text) {
     ...empireGenders(state),
   };
   return text
-    .replace(/\{([RHJTDLMKFCPBENSQVYGUWXZ]):([^|{}]*)\|([^|{}]*)\}/g, (m, who, male, female) => (genderOf[who] === 'female' ? female : male))
+    .replace(/\{([RHJTDLMKFCPBENSOQVYGUWXZ]):([^|{}]*)\|([^|{}]*)\}/g, (m, who, male, female) => (genderOf[who] === 'female' ? female : male))
     .replace(/\{([\w.]+)\}/g, (m, key) => (key in dict ? dict[key] : m));
 }
 
@@ -488,6 +490,8 @@ export const NOBLE_ENDINGS = {
   },
   empire_peak: (s) => `Tři koruny drží pohromadě i bez meče na stole. ${s.ruler.name} z rodu ${s.dynastyName} odchází na vrcholu říše, v níž markrabata, náčelníci i velmoži z Vlčího Údělu sedí u jednoho stolu a daně chodí včas. Kronikáři v Markách, v horách i v hlavním městě budou psát o době, kdy se země poprvé naučily dohodnout — a nikdo ještě netuší, jak dlouho to bez ${s.ruler.gender === 'female' ? 'ní' : 'něj'} vydrží.`,
   empire_fall: (s) => `Poslední cizí koruna je pryč a říše, kterou ${s.ruler.name} {R:skládal|skládala} z dobytých zemí, se rozpadla stejně rychle, jako vznikla. Zbývá Vlčí Úděl, rod ${s.dynastyName} a kronika, která si zapamatuje, že kdo dobývá mečem, musí vládnout trpělivostí — a že to druhé je těžší.`,
+  marsalek: (s) => `Markraběcí korouhve visí v královské síni a pod nimi stojí ${s.ruler.name} z rodu ${s.dynastyName}, ${s.ruler.gender === 'female' ? 'maršálka' : 'maršálek'} království. Rod, který začínal s jedinou tvrzí, dal zemi vítězství, na které se bude vzpomínat u každého ohně. Koruna patří jinému, ale meč, který ji drží, patří rodu ${s.dynastyName}.`,
+  magnat: (s) => `Rod ${s.dynastyName} drží víc země než kterýkoli jiný a žádný rod se mu nevyrovná mocí. ${s.ruler.name} nemusí sedět na trůnu — král bez souhlasu rodu ${s.dynastyName} nevybere daň ani nesvolá vojsko. Kronika končí na vrcholu moci.`,
   exile: (s) => `Král ztratil s rodem ${s.dynastyName} trpělivost. Panství bylo zabaveno a ${s.ruler.name} odchází s rodinou do vyhnanství.`,
 };
 
@@ -593,7 +597,8 @@ function applyBranch(state, branch, meta, outcome = 'normal') {
   applyFarmEffects(state, branch.farm, notes); // grain and animals of the peasant's farm
   applyInjuryEffects(state, branch, notes); // wounds, cures and wooden legs
   applyPrivilegeEffects(state, branch, notes); // rights granted, lost or kept (privileges.js)
-  applyEconomyEffects(state, branch.economy, notes); // the times, the debts, the taxes (economy.js)
+  applyEconomyEffects(state, branch.economy, notes);
+  applyCareerEffects(state, branch, notes); // the noble's road, generals, the banner (career.js) // the times, the debts, the taxes (economy.js)
   if (branch.ambition) {
     const a = startAmbition(state, branch.ambition);
     if (a) notes.push({ text: `Ambice: ${a.name} (do ${a.years} let)`, tone: 'pos' });
@@ -659,6 +664,7 @@ const ARC_START_AFTER = 24; // seasons as a great lord before the king falls (si
 function processThroneArc(state) {
   const k = state.king;
   if (state.scenario !== 'slechtic' || state.ruler.statusTier < 4 || !k || !k.alive) return;
+  if (pathOf(state) === 'general' || pathOf(state) === 'magnate') return; // the house serves the crown or gathers land, it does not reach for it (career.js)
   state.milestones = state.milestones || {};
   if (state.milestones.tier4 === undefined) state.milestones.tier4 = state.turn; // a save from before this storyline
   // a new king (the old one died, the claim failed) starts the clock again
@@ -954,6 +960,12 @@ export function rollParts(state, choice) {
   // a capable adviser helps in their own field
   const helper = (role) => `Schopn${state[role].gender === 'female' ? 'á' : 'ý'} ${roleLabel(role, state[role].gender, state.scenario, state.flags).toLowerCase()}`;
   if (choice.resourceKey === 'army' && capable(state, 'marshal')) add(helper('marshal'), 6);
+  // the lead general and an ally's riders in every fight of the story (career.js)
+  if ((choice.resourceKey === 'army' || choice.war) && state.scenario !== 'sedlak') {
+    const g = leadGeneral(state);
+    if (g) add(`${g.gender === 'female' ? 'Vojevůdkyně' : 'Vojevůdce'} ${g.name}`, generalEdge(state) * 100);
+    add('Spojenecká korouhev', pactWarEdge(state) * 100);
+  }
   if (choice.traitKey === 'intelligence' && capable(state, 'spymaster')) add(helper('spymaster'), 6);
   if (choice.traitKey === 'eloquence' && capable(state, 'spouse')) add(helper('spouse'), 6);
   const target = 101 - Math.round(base * 100);
@@ -1192,6 +1204,11 @@ function processTurnEconomy(state) {
   const unpaid = state.resources.gold + goldIncome < 0;
   state.resources.gold = clampRes('gold', state.resources.gold + goldIncome);
   state.resources.food = clampRes('food', state.resources.food + foodIncome);
+  // the generals' wages and the banner's gifts (career.js); a banner or the magnate's finale may come up
+  const car = processCareer(state);
+  state.resources.gold = clampRes('gold', state.resources.gold + car.gold);
+  state.resources.food = clampRes('food', state.resources.food + car.food);
+  if (car.queue && !(state.eventQueue || []).includes(car.queue) && state.pendingEvent !== car.queue) queueEvent(state, car.queue);
   // the books of the season, then what the tax policy, the debts and the times change (economy.js)
   const taxPart = Math.round(totalWealth / goldDiv);
   const book = processEconomy(state, {
@@ -1204,6 +1221,7 @@ function processTurnEconomy(state) {
       { label: 'Schopnosti', value: traitBonuses(state).gold },
       { label: 'Postavení', value: tierBonus },
       { label: 'Zabrané državy', value: (state.seized || []).length },
+      ...car.lines,
     ].filter((l) => l.value),
     food: [
       { label: 'Úroda krajů', value: Math.round(totalWealth / foodDiv) },
@@ -1223,7 +1241,7 @@ function processTurnEconomy(state) {
   if (state.resources.food <= 5) state.resources.stability = clamp(state.resources.stability - 5);
   driftProvinces(state);
   if (isNoble(state)) driftNoble(state);
-  return { goldIncome: goldIncome + book.gold, foodIncome: foodIncome + book.food, unpaid, news: book.news };
+  return { goldIncome: goldIncome + car.gold + book.gold, foodIncome: foodIncome + car.food + book.food, unpaid, news: [...car.news, ...book.news] };
 }
 
 // Passive weight of the ruler's traits (5 is average): strength keeps order in

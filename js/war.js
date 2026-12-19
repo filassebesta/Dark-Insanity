@@ -10,6 +10,7 @@
 //   battle = the enemy's line of the battle being fought (battle.js)
 // state.tributes = [{ from, gold, until }]   ·   No DOM here.
 
+import { leadGeneral, generalEdge, pactWarEdge, afterCampaign } from './career.js';
 import { clamp, bumpStat, NOBLE_HOUSES, clampRes } from './data.js';
 import { makeChronicleEntry } from './state.js';
 import { injure } from './injuries.js';
@@ -204,7 +205,8 @@ export function warBlock(state, key, size) {
 }
 
 export function startWar(state, key, size, leader = 'marshal') {
-  if (state.ruler.age < 16) leader = 'marshal'; // a child does not lead an army
+  if (state.ruler.age < 16 && leader === 'ruler') leader = 'marshal'; // a child does not lead an army
+  if (leader === 'general' && !leadGeneral(state)) leader = 'marshal'; // the general left meanwhile (career.js)
   const why = warBlock(state, key, size);
   if (why) return { error: why };
   const t = warTargets(state)[key];
@@ -213,10 +215,10 @@ export function startWar(state, key, size, leader = 'marshal') {
   for (const k of TROOP_KEYS) state.troops[k] -= corps[k];
   state.resources.army = clampRes('army', state.resources.army - men);
   state.war = {
-    target: key, power: men, troops: { ...corps }, start: state.turn, morale: leader === 'ruler' ? 70 : 60, progress: 0,
-    leader: leader === 'ruler' ? 'ruler' : 'marshal', arrive: state.turn + t.march, seasons: 0, log: [], battles: 0,
+    target: key, power: men, troops: { ...corps }, start: state.turn, morale: leader === 'ruler' ? 70 : leader === 'general' ? 64 : 60, progress: 0,
+    leader: leader === 'ruler' || leader === 'general' ? leader : 'marshal', arrive: state.turn + t.march, seasons: 0, log: [], battles: 0,
   };
-  const who = leader === 'ruler' ? state.ruler.name : state.marshal.name;
+  const who = leaderPerson(state, state.war.leader).name;
   let text = `Vojsko vytáhlo do pole: ${t.name}. ${men} mužů vede ${who}.`;
   if (t.rebellion) {
     // open revolt: the king's favour is gone, the houses take sides
@@ -279,14 +281,15 @@ export function warBonus(state) {
   const t = warTarget(state);
   const S = corpsScore(state, t, fieldCorps(state), w.progress || 0);
   const ratio = (1 + Math.min(0.95, S)) / (1 - Math.min(0.95, S));
-  return Math.max(-0.25, Math.min(0.25, (ratio - 1) * 0.3)) + (w.morale - 50) / 250 + (w.leader === 'ruler' ? 0.08 : 0);
+  return Math.max(-0.25, Math.min(0.25, (ratio - 1) * 0.3)) + (w.morale - 50) / 250 + (w.leader === 'ruler' ? 0.08 : 0)
+    + (w.leader === 'general' ? generalEdge(state) : 0) + pactWarEdge(state); // a hired general, an ally's riders (career.js)
 }
 
 export function warTokens(state) {
   const w = state.war;
   const t = warTarget(state);
   if (!w || !t) return state.lastWar ? { ...state.lastWar } : {}; // the closing event after a campaign
-  const leader = w.leader === 'ruler' ? state.ruler : state.marshal;
+  const leader = leaderPerson(state, w.leader);
   return {
     'war.target': t.name.replace(/^(Znovudobytí|Soukromá válka): /, ''),
     'war.enemy': t.enemy,
@@ -468,6 +471,7 @@ function queueAfter(state, id) {
 
 function endWar(state, how, news) {
   const w = state.war;
+  news.push(...afterCampaign(state, how, w.leader)); // the general who led it learns or falls (career.js)
   const t = warTarget(state);
   const key = w.target;
   const f = state.ruler.gender === 'female';
@@ -601,7 +605,15 @@ export function warOrigin(state) {
 }
 
 /** Who leads the army, in the right gender: "vládkyně osobně", "maršálka". */
+/** The person leading the army: the ruler, the marshal or the hired lead general (career.js). */
+export function leaderPerson(state, key) {
+  if (key === 'ruler') return state.ruler;
+  if (key === 'general') return leadGeneral(state) || state.marshal;
+  return state.marshal;
+}
+
 export function leaderLabel(key, state) {
   if (key === 'ruler') return state.ruler.gender === 'female' ? 'vládkyně osobně' : 'vládce osobně';
+  if (key === 'general') { const g = leadGeneral(state); return g ? (g.gender === 'female' ? 'vojevůdkyně' : 'vojevůdce') : leaderLabel('marshal', state); }
   return roleLabel('marshal', state.marshal.gender, state.scenario, state.flags).toLowerCase();
 }

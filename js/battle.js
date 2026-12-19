@@ -14,6 +14,7 @@
 // autoDeploy(state, enemy) places the men sensibly; the simulations and the "Automaticky" button use it.
 // No DOM here.
 
+import { generalEdge, pactWarEdge } from './career.js';
 import { TROOPS, TROOP_KEYS, apportion, emptyTroops, troopsTotal, countLabel } from './troops.js';
 import { warTarget } from './war.js';
 
@@ -494,7 +495,9 @@ function commanderEdge(state) {
   if (w.leader === 'ruler') {
     edge += 0.04 + 0.01 * ((state.ruler.traits.strength || 5) - 5);
     edge += (state.ruler.injuries ? 0 : 0);
-  } else if (state.marshal && state.marshal.quirk === 'schopny') edge += 0.05;
+  } else if (w.leader === 'general') edge += generalEdge(state); // a hired general (career.js)
+  else if (state.marshal && state.marshal.quirk === 'schopny') edge += 0.05;
+  edge += pactWarEdge(state); // an ally's riders or smiths
   if (state.resources.food < 12) edge -= 0.05; // a hungry army fights badly
   return edge;
 }
@@ -596,7 +599,7 @@ const NOUN = { spear: ['kopiníci', 'li'], archer: ['lučištníci', 'li'], hors
 const verb = (who, stem, table = NOUN) => `${table[who][0]} ${stem}${table[who][1]}`;
 
 /** The leader in the right gender for the narration: a token the engine fills in ({R:…|…} or {V:…|…}). */
-const lead = (state, a, b) => (state.war.leader === 'ruler' ? `{R:${a}|${b}}` : `{V:${a}|${b}}`);
+const lead = (state, a, b) => (state.war.leader === 'ruler' ? `{R:${a}|${b}}` : state.war.leader === 'general' ? `{O:${a}|${b}}` : `{V:${a}|${b}}`);
 
 /** "Padl 1 muž", "Padli 3 muži", "Padlo 7 mužů". */
 const fell = (n) => (n === 1 ? 'Padl 1 muž' : n >= 2 && n <= 4 ? `Padli ${n} muži` : `Padlo ${n} mužů`);

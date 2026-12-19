@@ -4,7 +4,7 @@
 import { ambitionProgress, AMBITIONS } from './ambitions.js';
 import { ACHIEVEMENTS, unlockedAchievements } from './achievements.js';
 import { esc } from './ui.js';
-import { warTarget, oddsLabel } from './war.js';
+import { warTarget, oddsLabel, leaderPerson } from './war.js';
 
 const SEASON_GEN = ['jara', 'léta', 'podzimu', 'zimy'];
 
@@ -39,7 +39,7 @@ export function renderWarBar(state) {
   el.hidden = !w;
   if (!w) { el.innerHTML = ''; return; }
   const t = warTarget(state);
-  const leader = w.leader === 'ruler' ? state.ruler.name : state.marshal.name;
+  const leader = leaderPerson(state, w.leader).name;
   const marching = state.turn < w.arrive;
   const [odds] = oddsLabel(state, w.target, w.troops || w.power);
   el.classList.toggle('urgent', w.morale < 30);

@@ -43,7 +43,7 @@ export const SITUATIONS = {
   lichva: { title: 'Drahé peníze', turns: [4, 6], text: 'Banky a lichváři zdražili půjčky. Kdo je dlužen, platí víc.', interest: 0.03 },
   horecka: { title: 'Železná horečka', turns: [4, 5], fixed: 'zelezny-hreben', text: 'V Železném Hřebeni se našla ruda i v potocích. Lidé se tam hrnou ze všech krajů.', boost: true, wealthOnce: 6, event: 'e_horecka', eventKingOnly: true },
 };
-export const SITUATION_CHANCE = 0.12;
+export const SITUATION_CHANCE = 0.1;
 
 // ---------- state ----------
 
@@ -89,7 +89,7 @@ export function setTax(state, level) {
 /** How the tax policy moves a land's loyalty and unrest targets (engine drift). */
 export function taxTargets(state) {
   const t = taxLevel(state);
-  return { loyalty: t.loyalty, unrest: t.unrest };
+  return { loyalty: t.loyalty, unrest: t.unrest - (state.pact === 'sokolove' ? 4 : 0) }; // the border wardens keep an ally's lands quiet
 }
 
 // ---------- loans ----------
@@ -241,7 +241,7 @@ export function endSituation(state, key) {
 
 /** Extra caravan risk from the times (trade.js riskOf). */
 export function riskModifier(state, dest, market) {
-  let add = 0;
+  let add = state.pact === 'ricane' ? -0.04 : 0; // the river lords escort their ally's wagons
   for (const s of ensureEconomy(state).situations) {
     const r = SITUATIONS[s.key]?.risk;
     if (!r) continue;

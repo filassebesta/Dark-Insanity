@@ -125,7 +125,7 @@ export const ECONOMY_EVENTS = [
         hintType: 'resource', hintKey: 'gold',
         effects: { gold: 16 },
         economy: { endSituation: 'ctx' },
-        chronicle: 'Těžební právo koupili kupci z Ústí. Zlato je v truhle, žíla v cizích rukou.',
+        chronicle: 'Těžební právo koupili kupci z Brodu. Zlato je v truhle, žíla v cizích rukou.',
       },
       {
         label: 'Nechat lidi kopat a vybírat desátek',
@@ -160,7 +160,7 @@ export const ECONOMY_EVENTS = [
         hintType: 'trait', hintKey: 'eloquence',
         isRoll: true, baseChance: 0.4, traitKey: 'eloquence', traitScale: 0.04,
         onSuccess: { effects: { gold: -4, prestige: 3 }, economy: { endSituation: 'pirati' }, traitGain: 'eloquence', chronicle: 'Kapitán Rybí Oko vzal patent a vyčistil moře od svých bývalých druhů.' },
-        onFailure: { effects: { gold: -6, prestige: -5 }, chronicle: 'Pirát vzal zálohu, vypil ji v Ústí a zmizel.' },
+        onFailure: { effects: { gold: -6, prestige: -5 }, chronicle: 'Pirát vzal zálohu, vypil ji v Přístavu Mark a zmizel.' },
       },
       {
         label: 'Přečkat to, piráti zase odplují',
@@ -203,7 +203,7 @@ export const ECONOMY_EVENTS = [
         label: 'Vypátrat penězokazy',
         hintType: 'trait', hintKey: 'intelligence',
         isRoll: true, baseChance: 0.35, traitKey: 'intelligence', traitScale: 0.04,
-        onSuccess: { effects: { gold: 8, prestige: 4 }, economy: { endSituation: 'mince' }, traitGain: 'intelligence', chronicle: 'Penězokazecká dílna v Ústí byla vykouřena. Mistr visí na bráně a jeho stříbro je v pokladně.' },
+        onSuccess: { effects: { gold: 8, prestige: 4 }, economy: { endSituation: 'mince' }, traitGain: 'intelligence', chronicle: 'Penězokazecká dílna v Přístavu Mark byla vykouřena. Mistr visí na bráně a jeho stříbro je v pokladně.' },
         onFailure: { effects: { gold: -4 }, chronicle: 'Stopy vedly do Mlžných Blat a tam se ztratily v mlze.' },
       },
       {
@@ -275,29 +275,29 @@ export const ECONOMY_EVENTS = [
   },
   {
     id: 'e_horecka', image: 'assets/events/stribrna_zila.jpg', scenarios: ['panovnik'], forced: true,
-    title: 'Stříbrná horečka',
-    text: 'Ve Stříbrné Kotlině se našlo stříbro v potocích. Ze všech krajů se tam hrnou lidé s rýči a pánvemi, pole zůstávají neoraná a ve Stříbrníku se za noc postaví víc krčem než za rok kostelů.',
+    title: 'Železná horečka',
+    text: 'V Železném Hřebeni se ruda našla i v potocích, a v jednom z nich se prý zablýsklo stříbro. Ze všech krajů se tam hrnou lidé s rýči a pánvemi, pole zůstávají neoraná a v Železné Huti se za noc postaví víc krčem než za rok kostelů.',
     choices: [
       {
-        label: 'Vyhlásit stříbro majetkem koruny',
+        label: 'Vyhlásit rudu a stříbro majetkem koruny',
         hintType: 'resource', hintKey: 'legitimacy',
         effects: { gold: 14, legitimacy: 3 },
-        provinceEffects: { 'stribrna-kotlina': { unrest: 12 } },
-        chronicle: 'Královští výběrčí stojí u každého potoka. Stříbro teče do mincovny a hněv do krčem.',
+        provinceEffects: { 'zelezny-hreben': { unrest: 12 } },
+        chronicle: 'Královští výběrčí stojí u každého potoka. Ruda teče do hutí, stříbro do mincovny a hněv do krčem.',
       },
       {
         label: 'Vybírat poplatek z každé pánve',
         hintType: 'resource', hintKey: 'gold',
         effects: { gold: 8 },
-        provinceEffects: { 'stribrna-kotlina': { wealth: 6, unrest: 4 } },
-        chronicle: 'Každý zlatokop platí groš za den. Stříbrník roste jako houba po dešti.',
+        provinceEffects: { 'zelezny-hreben': { wealth: 6, unrest: 4 } },
+        chronicle: 'Každý zlatokop platí groš za den. Železná Huť roste jako houba po dešti.',
       },
       {
         label: 'Zakázat to a poslat lidi zpět na pole',
         hintType: 'resource', hintKey: 'food',
         effects: { food: 4, prestige: -3 },
         economy: { endSituation: 'horecka' },
-        chronicle: 'Vojáci zahnali zlatokopy domů. Pole jsou zoraná, potoky plné stříbra, které nikdo nesmí brát.',
+        chronicle: 'Vojáci zahnali zlatokopy domů. Pole jsou zoraná, potoky plné rudy, kterou nikdo nesmí brát.',
       },
     ],
   },
@@ -364,7 +364,7 @@ export const ECONOMY_EVENTS = [
     id: 'e_kupecka_spolecnost', image: 'assets/events/kupecka_gilda.jpg', scenarios: RULERS, cooldown: 18, minTurn: 6,
     requires: (s) => s.resources.gold >= 18,
     title: 'Podíl v kupecké společnosti',
-    text: 'Kupci z Ústí zakládají společnost, která chce posílat lodě až za Jižní říši pro koření a hedvábí. Hledají společníky s vlastním zlatem. Kdo vloží, může zbohatnout — nebo přijít o všechno, co leží na dně moře.',
+    text: 'Kupci z Přístavu Mark zakládají společnost, která chce posílat lodě až za Jižní říši pro koření a hedvábí. Hledají společníky s vlastním zlatem. Kdo vloží, může zbohatnout — nebo přijít o všechno, co leží na dně moře.',
     choices: [
       {
         label: 'Vložit 15 zlatých',
@@ -410,7 +410,7 @@ export const ECONOMY_EVENTS = [
         label: 'Vzít výkupné a nechat ho utéct',
         hintType: 'resource', hintKey: 'gold',
         effects: { gold: 6 },
-        chronicle: 'Penězokaz zaplatil a zmizel. Za rok se jeho groše objevily ve Stříbrníku.',
+        chronicle: 'Penězokaz zaplatil a zmizel. Za rok se jeho groše objevily v Brodu.',
       },
     ],
   },

@@ -1,3 +1,5 @@
+import { bannerSvg } from './banners.js';
+import { pathCardHtml } from './panels.js';
 import { RESOURCE_DEFS, RESOURCE_HELP, capOf, TRAIT_DEFS, TERRAIN_DEFS, SEASONS, NOBLE_HOUSES, resourceLabel, activeResourceDefs, tierTitle, yearsLabel } from './data.js';
 import { interpolate, computeSuccessChance, attitudeLabel, ownProvinces, reignEpithet } from './engine.js';
 import { ICONS } from './icons.js';
@@ -373,6 +375,21 @@ function makeChoiceButton(index, iconHtml, label, tagHtml) {
   return btn;
 }
 
+function bannerChoiceButton(state, choice) {
+  const btn = document.createElement('button');
+  btn.className = 'choice-button banner-choice';
+  const id = choice.banner;
+  if (id === 'crown') {
+    const k = state.king;
+    btn.innerHTML = `${bannerSvg('crown')}<b>Koruna</b><small>${k ? `${k.gender === 'female' ? 'Královna' : 'Král'} ${esc(k.name)}` : ''}</small><em>Jeden trůn, jedna země.</em><span class="bc-att">Přízeň ${state.resources.favor}</span>`;
+    return btn;
+  }
+  const def = NOBLE_HOUSES.find((d) => d.id === id);
+  const h = (state.houses || []).find((x) => x.id === id);
+  btn.innerHTML = `${bannerSvg(id)}<b>${esc(def.short)}</b><small>${esc(def.trait)}</small><em>${h ? `${h.head.gender === 'female' ? 'Paní' : 'Pán'} ${esc(h.head.name)}` : ''}</em><span class="bc-att">${esc(attitudeLabel(h ? h.attitude : 50))}</span>`;
+  return btn;
+}
+
 export function renderEventCard(state, event, handlers) {
   triggerCardEntrance();
   resetOutcomeBlocks();
@@ -387,6 +404,7 @@ export function renderEventCard(state, event, handlers) {
   renderSceneEcho(state, event);
   const choiceList = document.getElementById('choice-list');
   choiceList.innerHTML = '';
+  choiceList.classList.toggle('banner-grid', !!event.banners);
 
   typewrite(document.getElementById('event-text'), interpolate(state, event.text));
 
@@ -421,6 +439,14 @@ export function renderEventCard(state, event, handlers) {
         res ? `${resourceLabel(res, state.scenario)} ${state.resources[res.key]}` : '',
       ].filter(Boolean).join(' + ');
       tag = `<span class="risk-tag" title="Hod k% — šance závisí na: ${basis || 'náhodě'}">${basis ? `${esc(basis)} · ` : ''}k% · ${pct} %</span>`;
+    }
+    // a banner to stand under (k_korouhve): the house's banner, its character and how it stands to you (no gifts shown)
+    if (choice.banner) {
+      const btn = bannerChoiceButton(state, choice);
+      shown++;
+      btn.addEventListener('click', () => handlers.onChoiceSelected(index));
+      choiceList.appendChild(btn);
+      return;
     }
     // what a choice costs or brings stays hidden until it is made
     const btn = makeChoiceButton(shown++, hintIcon(choice.hintType, choice.hintKey), esc(interpolate(state, choice.label)), tag); // labels may follow genders too
@@ -722,7 +748,7 @@ export function renderHousesPanel(state) {
       ${(state.deadHouses || []).length ? `<p class="hs-text">Vyhubené rody: ${(state.deadHouses || []).map((d) => esc((NOBLE_HOUSES.find((n) => n.id === d.id) || {}).short || d.id)).join(', ')}.</p>` : ''}
       <button class="trade-mini" data-action="edit-crest">${hasOwnCrest(state) ? 'Změnit erb' : 'Navrhnout erb'}</button>
     </div>`;
-  host.innerHTML = own + top + state.houses.map((h) => hsHouseCard(state, h)).join('') + hsRelations(state) + tail;
+  host.innerHTML = own + pathCardHtml(state) + top + state.houses.map((h) => hsHouseCard(state, h)).join('') + hsRelations(state) + tail;
 }
 
 // ---------- chronicle panel ----------
@@ -771,7 +797,11 @@ const ENDING_TITLES = {
   ruined: 'Zpustlý grunt',
   empire_peak: 'Říše na vrcholu',
   empire_fall: 'Rozpad říše',
+  marsalek: 'Maršálek království',
+  magnat: 'Nejmocnější rod',
 };
+// endings without a painting of their own borrow a scene
+const ENDING_FALLBACK = { marsalek: ['assets/events/vojenska_prehlidka.jpg'], magnat: ['assets/events/hostina_slechty.jpg'] };
 
 // endings after which the same save carries on one step higher
 const CONTINUE_LABELS = { crowned: 'Vládnout jako panovník', ennobled: 'Pokračovat jako šlechtic' };
@@ -779,7 +809,7 @@ const CONTINUE_LABELS = { crowned: 'Vládnout jako panovník', ennobled: 'Pokra�
 export function renderEndingScreen(state, gameOver) {
   const screen = document.getElementById('screen-ending');
   screen.style.removeProperty('--backdrop');
-  firstExistingImage([`assets/endings/ending_${gameOver.type}.jpg`, `assets/endings/ending_${gameOver.type}.png`], null).then((src) => {
+  firstExistingImage([`assets/endings/ending_${gameOver.type}.jpg`, `assets/endings/ending_${gameOver.type}.png`, ...(ENDING_FALLBACK[gameOver.type] || [])], null).then((src) => {
     // absolute URL: a url() inside a custom property resolves against the stylesheet, not the page
     if (src) screen.style.setProperty('--backdrop', `url("${new URL(src, document.baseURI).href}")`);
   });

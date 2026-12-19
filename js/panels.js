@@ -2,6 +2,9 @@
 // Every button carries data-act + data-* and main.js routes it to the model (economy.js).
 // No consequences of story choices are shown here, only what already happened.
 
+import { pathOf, PATHS, careerOf, rankTitle, landCount, powerRanking, MAGNATE_LANDS, MAGNATE_SEASONS, PACTS, pactName, pactRival } from './career.js';
+import { bannerSvg } from './banners.js';
+import { NOBLE_HOUSES } from './data.js';
 import { ensureEconomy, TAX_LEVELS, loanOffers, coin, activeSituations, SITUATIONS, situationText, LOAN_TERM } from './economy.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -59,4 +62,32 @@ export function renderTreasuryPanel(state) {
       ${offers}
       <p class="tr-text">Úrok se platí každé období. Kdo nesplatí včas, dluh mu naroste o čtvrtinu a věřitel nezapomíná.</p>
     </div>`;
+}
+
+// ---------- the house's road and banner (career.js), at the top of the houses panel ----------
+
+export function pathCardHtml(state) {
+  if (state.scenario !== 'slechtic') return '';
+  const path = pathOf(state);
+  const c = careerOf(state);
+  const rows = [];
+  if (path === 'general') {
+    rows.push(`<p class="tr-text"><b>${esc(rankTitle(state) || 'Bez hodnosti')}</b> · sláva vojevůdce ${c.renown}/100${c.war ? ` · válka s Markami: ${['brod', 'Kamenec', 'Vraní pláň', 'mír'][Math.min(3, c.war.stage)]}` : ''}</p>`);
+  } else if (path === 'magnate') {
+    const rank = powerRanking(state).slice(0, 4);
+    rows.push(`<p class="tr-text">Panství rodu: <b>${landCount(state)}</b> (cíl ${MAGNATE_LANDS}) · nejmocnější v zemi ${c.magnateStreak || 0}/${MAGNATE_SEASONS} období</p>`);
+    rows.push(`<ol class="pw-rank">${rank.map((r) => `<li class="${r.player ? 'me' : ''}"><span>${esc(r.name)}</span><b>${r.power}</b></li>`).join('')}</ol>`);
+  }
+  const pact = state.pact;
+  let pactHtml = '';
+  if (pact) {
+    const rival = pactRival(state);
+    pactHtml = `<div class="hs-pact">${bannerSvg(pact)}<div><span class="tr-role">Korouhev</span><p class="tr-text"><b>${esc(pactName(state))}</b>. ${esc(PACTS[pact].perk)}${rival ? ` Nepřítel: ${esc(NOBLE_HOUSES.find((d) => d.id === rival).short)}.` : ''}</p></div></div>`;
+  }
+  return `<div class="hs-card">
+    <h4>Cesta rodu</h4>
+    <p class="tr-text">${path ? `<b>${esc(PATHS[path].label)}.</b> ${esc(PATHS[path].text)}` : 'Rod se ještě nerozhodl, kudy půjde.'}</p>
+    ${rows.join('')}
+    ${pactHtml}
+  </div>`;
 }

@@ -2417,3 +2417,34 @@ button.ctb-title.crit b { color: #f0a08c; }
 .loan { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .4rem 0; border-bottom: 1px dotted rgba(90,70,45,.25); font-size: .9rem; }
 .loan-sizes { display: flex; gap: .3rem; flex-shrink: 0; }
 @media (max-width: 560px) { .loan { flex-direction: column; align-items: flex-start; } }
+
+/* ---- Vojevůdci (war_ui.js generalsTabHtml) ---- */
+.gen-card { padding: .6rem .7rem; border: 1px solid rgba(120,80,30,.3); margin: 0 0 .55rem; background: rgba(255,250,235,.35); border-radius: 3px; }
+.gen-card.lead { border-color: #a87b3c; background: rgba(200,164,106,.2); }
+.gen-head { display: flex; flex-direction: column; gap: .05rem; }
+.gen-head b { font-size: 1rem; }
+.gen-head span { font-size: .78rem; opacity: .75; }
+.gen-stats { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: .8rem; margin: .35rem 0 .2rem; }
+.gen-stats i { font-style: normal; letter-spacing: .05em; color: #8a5a2a; }
+.gen-trait { font-size: .82rem; margin: .2rem 0 .35rem; line-height: 1.35; }
+.gen-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+.gen-actions .trade-mini { margin: 0; }
+.gen-lead { font-family: var(--font-caps); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: #8a5a2a; }
+
+/* ---- korouhve: the banner choice (k_korouhve) ---- */
+.choice-list.banner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .55rem; border-top: none; padding-top: .4rem; }
+.choice-list.banner-grid .choice-button:not(.banner-choice) { grid-column: 1 / -1; }
+.choice-button.banner-choice { flex-direction: column; align-items: center; text-align: center; gap: .15rem; padding: .6rem .4rem .7rem; border: 1px solid rgba(90,70,45,.25); background: rgba(255,255,255,.22); }
+.choice-button.banner-choice:hover { border-color: var(--gold); background: rgba(200,164,106,.2); }
+.banner-choice .banner { width: 52px; height: 84px; filter: drop-shadow(0 2px 3px rgba(40,25,10,.35)); transition: transform .2s; }
+.banner-choice:hover .banner { transform: rotate(-3deg) translateY(-2px); }
+.banner-choice b { font-family: var(--font-display, inherit); font-weight: 500; font-size: 1rem; }
+.banner-choice small { font-size: .74rem; color: var(--ink-soft); line-height: 1.25; }
+.banner-choice em { font-size: .76rem; color: var(--ink-faint); }
+.banner-choice .bc-att { font-family: var(--font-caps); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-faint); }
+.hs-pact { display: flex; gap: .8rem; align-items: center; }
+.hs-pact .banner { width: 38px; height: 61px; flex-shrink: 0; }
+.pw-rank { list-style: none; margin: .3rem 0 0; padding: 0; font-size: .85rem; counter-reset: pw; }
+.pw-rank li { display: flex; justify-content: space-between; padding: .12rem 0; border-bottom: 1px dotted rgba(90,70,45,.2); counter-increment: pw; }
+.pw-rank li span::before { content: counter(pw) '. '; color: var(--ink-faint); }
+.pw-rank li.me { font-weight: 600; color: #6b4a1e; }
