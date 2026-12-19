@@ -1,71 +1,40 @@
-import { createNewGame, crownNoble, ennoblePeasant, saveGame, listSaves, loadGame, loadMostRecentSave, deleteSave, loadSettings, saveSettings } from './state.js';
-import { advanceTurn, resolveChoice, resolveRouteChoice, checkEndConditions, resolveBannerChoice } from './engine.js';
-import { renderTreasuryPanel, renderArmyPanel } from './panels.js';
-import { startBuilding, setTax, takeLoan, repayLoan } from './economy.js';
-import { hireGeneral, dismissGeneral, setLead } from './military.js';
+import { createNewGame, promote, saveGame, listSaves, loadGame, loadMostRecentSave, deleteSave, loadSettings, saveSettings } from './state.js';
+import { advanceTurn, resolveChoice, resolveRouteChoice, checkEndConditions, pickNextEvent, queueEvent } from './engine.js';
+import { doHouseAction } from './houses.js';
+import { EVENTS, QUIET_EVENTS } from './events.js';
 import {
-  showScreen, renderResourceBar, updateBookTabFlags, renderTurnSummary, renderEventCard,
+  showScreen, renderResourceBar, updateBookTabFlags, initBookTabs, renderTurnSummary, renderEventCard,
   renderCourtPanel, renderChroniclePanel, openPanel, closePanels, isPanelOpen,
   renderEndingScreen, toast, setTypewriterEnabled, skipTypewriter, setMusicMuted,
   renderReignInfo, renderCharacterPlaque, renderOutcome, renderStaticIcons,
-  resetResourceMemory, esc, upgradeScenarioArt, renderHousesPanel, renderTradeNews,
+  resetResourceMemory, esc, renderHousesPanel, renderTradeNews,
 } from './ui.js';
-import { openMap, closeMap, isMapOpen, wireMapChrome } from './map.js';
-import { openCharacter, closeCharacter, isCharacterOpen, openPerson, closePerson, isPersonOpen } from './character.js';
+import { openMap, closeMap, isMapOpen, wireMapChrome, closeTownIfOpen } from './map.js';
+import { openCharacter, closeCharacter, isCharacterOpen, openPerson, closePerson, isPersonOpen, renderPersonSheet } from './character.js';
 import { playMusic, setMusicVolume } from './audio.js';
+import { checkAchievements } from './achievements.js';
+import { openRoll, openCombat } from './dice_ui.js';
+import { openBattle } from './battle_ui.js';
+import { openCrestEditor, closeCrestEditor } from './crest_ui.js';
+import { hasOwnCrest } from './heraldry.js';
+import { wireTalk } from './talk_ui.js';
+import { makeHeir } from './family.js';
+import { renderContractBar, toggleContractBar } from './contract_bar.js';
+import { fulfillContract, takeTradeAlerts } from './trade.js';
+import { renderAmbitionBar, renderWarBar, renderHall, renderEndingAchievements, announceAchievement } from './fame.js';
 
 let currentState = null;
 let activeEvent = null;
 let awaitingChoice = false;
-let pendingScenario = 'panovnik';
-
-// The naming form speaks the language of the chosen life: a king founds a dynasty,
-// a noble heads a house, a peasant runs a farm and their family has a village name.
-const NAMING = {
-  panovnik: {
-    overline: 'Panovník · snadné', title: 'Založení dynastie',
-    intro: 'Usedáš na trůn hotového království. Jak se bude jmenovat vládce a jeho rod?',
-    name: 'Jméno vládce', namePh: 'např. Bořivoj', gender: 'Vládne', male: 'Král', female: 'Královna',
-    dynasty: 'Jméno dynastie', dynastyPh: 'např. z Vlčí Hory', start: 'Usednout na trůn',
-  },
-  slechtic: {
-    overline: 'Šlechtic · střední', title: 'Založení rodu',
-    intro: 'Dostáváš do správy jedinou tvrz na pobřeží. Kdo stojí v čele rodu?',
-    name: 'Jméno hlavy rodu', namePh: 'např. Ctibor', gender: 'V čele rodu stojí', male: 'Pán', female: 'Paní',
-    dynasty: 'Jméno rodu', dynastyPh: 'např. z Orlí Skály', start: 'Převzít tvrz',
-  },
-  sedlak: {
-    overline: 'Sedlák · těžké', title: 'Grunt v Lipnici',
-    intro: 'Hospodaříš na cizím gruntu pod pány z Bílé Brány. Kdo vede statek a jak se vašemu rodu říká ve vsi?',
-    name: 'Jméno', namePh: 'např. Jaromír', gender: 'Na gruntu hospodaří', male: 'Hospodář', female: 'Hospodyně',
-    dynasty: 'Jak se rodu říká ve vsi', dynastyPh: 'např. Vávrů nebo Od Lípy', start: 'Chopit se pluhu',
-  },
-};
-
-function prepareNamingScreen(scenario) {
-  const t = NAMING[scenario] || NAMING.panovnik;
-  const set = (id, text) => { document.getElementById(id).textContent = text; };
-  set('new-game-overline', t.overline);
-  set('new-game-title', t.title);
-  set('new-game-intro', t.intro);
-  set('label-ruler-name', t.name);
-  set('label-ruler-gender', t.gender);
-  set('label-gender-male', t.male);
-  set('label-gender-female', t.female);
-  set('label-dynasty-name', t.dynasty);
-  set('start-new-game', t.start);
-  document.getElementById('input-ruler-name').placeholder = t.namePh;
-  document.getElementById('input-dynasty-name').placeholder = t.dynastyPh;
-}
 
 const settings = loadSettings();
 setTypewriterEnabled(settings.typewriter);
 setMusicVolume(settings.musicVolume / 100);
 setMusicMuted(settings.musicMuted);
 renderStaticIcons();
-upgradeScenarioArt();
 
 function refreshAllPanels(bumpedTrait = null) {
+  document.body.className = 'mood-' + currentState.scenario; // the stage of life can change mid-game (promote)
   renderResourceBar(currentState);
   renderReignInfo(currentState);
   renderCharacterPlaque(currentState, bumpedTrait);
@@ -73,11 +42,21 @@ function refreshAllPanels(bumpedTrait = null) {
   renderCourtPanel(currentState);
   renderChroniclePanel(currentState);
   renderHousesPanel(currentState);
-  renderTreasuryPanel(currentState);
-  renderArmyPanel(currentState);
+  renderAmbitionBar(currentState);
+  renderWarBar(currentState);
+  renderContractBar(currentState);
 }
 
+// achievements earned by what just happened go to the Hall of Fame
+function award() {
+  const fresh = checkAchievements(currentState);
+  fresh.forEach((a, i) => setTimeout(() => announceAchievement(a), i * 900));
+}
+
+let hallReturn = 'screen-menu';
+
 function closeOverlays() {
+  closeCrestEditor();
   closePanels();
   closeMap();
   closeCharacter();
@@ -93,8 +72,6 @@ function openRouteMap() {
   openMap(currentState, {
     layer: 'routes',
     focusRoutes: true,
-    allowedRoutes: activeEvent.routeOptions.map((o) => o.terrainKey),
-    onChooseRoute: handleRouteSelected,
   });
 }
 
@@ -102,8 +79,10 @@ function endGame(gameOver) {
   closeOverlays();
   playMusic(BATTLE_ENDINGS.includes(gameOver.type) ? 'battle' : 'menu');
   currentState.gameOver = gameOver;
+  award();
   saveGame(currentState);
   renderEndingScreen(currentState, gameOver);
+  renderEndingAchievements(currentState);
   showScreen('screen-ending');
 }
 
@@ -117,13 +96,14 @@ function presentEvent(event) {
   renderEventCard(currentState, event, {
     onChoiceSelected: handleChoiceSelected,
     onRouteSelected: handleRouteSelected,
-    onBannerSelected: handleBannerSelected,
   });
-}
-
-function handleBannerSelected(id) {
-  if (!awaitingChoice || !activeEvent?.banners) return;
-  showOutcome(resolveBannerChoice(currentState, activeEvent, id));
+  // the new noble designs the house's coat of arms before anything else (the chapter card waits behind the window)
+  if (event.id === 'kapitola_erb' && !hasOwnCrest(currentState)) {
+    setTimeout(() => {
+      if (activeEvent !== event || hasOwnCrest(currentState)) return;
+      openCrestEditor(currentState, { first: true, onDone: () => { saveGame(currentState); refreshAllPanels(); toast('Rod má svůj erb'); } });
+    }, 450);
+  }
 }
 
 const TRAIT_LABELS = { strength: 'Síla', eloquence: 'Výřečnost', intelligence: 'Inteligence', patience: 'Trpělivost' };
@@ -131,18 +111,43 @@ const TRAIT_LABELS = { strength: 'Síla', eloquence: 'Výřečnost', intelligenc
 function showOutcome(result) {
   awaitingChoice = false;
   if (result.traitGained) toast(`+1 ${TRAIT_LABELS[result.traitGained]}`);
+  award();
   saveGame(currentState);
   refreshAllPanels(result.traitGained);
   const gameOver = checkEndConditions(currentState);
+  const free = activeEvent && activeEvent.free;
   renderOutcome(currentState, result, () => {
     if (gameOver) endGame(gameOver);
+    else if (free) nextEventSameSeason();
     else runNextTurn();
   });
 }
 
 function handleChoiceSelected(index) {
   if (!awaitingChoice) return;
-  showOutcome(resolveChoice(currentState, activeEvent, index));
+  const choice = activeEvent.choices[index];
+  if (!choice.isRoll) {
+    showOutcome(resolveChoice(currentState, activeEvent, index));
+    return;
+  }
+  // a risky choice goes to the table: a fight in rounds, or a roll of k%
+  awaitingChoice = false;
+  skipTypewriter();
+  const event = activeEvent;
+  if (choice.deploy && currentState.war) {
+    // a battle: the player places the men, the result goes to the engine (battle.js)
+    openBattle(currentState, choice, (res) => showOutcome(resolveChoice(currentState, event, index, res)));
+    return;
+  }
+  if (choice.combat) {
+    openCombat(currentState, choice, (fought) => {
+      const result = resolveChoice(currentState, event, index, fought);
+      result.notes = [...fought.notes, ...(result.notes || [])];
+      showOutcome(result);
+    });
+  } else {
+    openRoll(currentState, choice, (rolled) => showOutcome(resolveChoice(currentState, event, index, rolled)));
+  }
 }
 
 function handleRouteSelected(terrainKey) {
@@ -155,9 +160,10 @@ function handleRouteSelected(terrainKey) {
 function runNextTurn() {
   const result = advanceTurn(currentState);
   refreshAllPanels();
+  award();
 
   if (result.successionOccurred) {
-    toast(`Nastupuje nová generace: ${currentState.ruler.name} usedá na trůn.`);
+    toast(`Nastupuje nová generace: ${currentState.ruler.name} ${currentState.scenario === 'panovnik' ? 'usedá na trůn' : currentState.scenario === 'slechtic' ? 'přebírá panství' : 'přebírá grunt'}.${currentState.lastCadet ? ' Hlavní linie rodu vymřela — vedlejší větev ztrácí legitimitu −10 a prestiž −5.' : ''}`);
   }
 
   if (result.gameOver) {
@@ -167,8 +173,37 @@ function runNextTurn() {
 
   renderTurnSummary(result.turnSummary);
   renderTradeNews(result.tradeNews);
+  takeTradeAlerts(currentState).forEach((line, i) => setTimeout(() => toast(line), 600 + i * 700));
 
+  // the season is saved with its open event, so "Pokračovat" brings back the same card
+  if (result.event && result.event.type !== 'route') {
+    currentState.lastSummary = { text: result.turnSummary, trade: result.tradeNews };
+    saveGame(currentState);
+  }
   presentEvent(result.event); // the engine falls back to the quiet-season event
+}
+
+// a loaded chronicle continues with the event that was waiting for an answer, if any
+function resumeOpenEvent() {
+  // (lastSummary marks saves that record the open event; older saves kept the last answered one)
+  const id = currentState.lastSummary && currentState.currentEvent;
+  const event = id && (EVENTS.find((e) => e.id === id) || Object.values(QUIET_EVENTS).find((e) => e.id === id));
+  if (!event) return false;
+  const last = currentState.lastSummary || {};
+  renderTurnSummary(last.text || '');
+  renderTradeNews(last.trade || []);
+  presentEvent(event);
+  return true;
+}
+
+// after a 'free' event (the ambition offer) the season's own event comes without a new season
+function nextEventSameSeason() {
+  const event = pickNextEvent(currentState);
+  currentState.currentEvent = event ? event.id : null;
+  saveGame(currentState);
+  renderTurnSummary('');
+  renderTradeNews([]);
+  presentEvent(event);
 }
 
 function startGame(state) {
@@ -176,10 +211,9 @@ function startGame(state) {
   currentState = state;
   activeEvent = null;
   resetResourceMemory();
-  document.body.className = 'mood-' + state.scenario;
   showScreen('screen-game');
   refreshAllPanels();
-  runNextTurn();
+  if (!resumeOpenEvent()) runNextTurn();
 }
 
 function renderSaveSlotList() {
@@ -195,7 +229,7 @@ function renderSaveSlotList() {
     row.className = 'province-card';
     const date = new Date(s.savedAt).toLocaleString('cs-CZ');
     row.innerHTML = `
-      <strong>${esc(s.rulerName)} ${esc(s.dynastyName)}</strong>
+      <strong>${esc(s.rulerName)} z rodu ${esc(s.dynastyName)}</strong>
       <div>Rok ${s.year} · ${s.generation}. generace</div>
       <div class="hint">${date}</div>
       <div class="dialog-actions">
@@ -226,15 +260,12 @@ function wireActions() {
 
     switch (actionEl.dataset.action) {
       case 'goto-new-game':
-        // first the life you want to live, then the name you live it under
-        showScreen('screen-scenario');
+        showScreen('screen-new-game');
+        document.getElementById('input-ruler-name').focus();
         break;
       case 'back-to-menu':
         closeOverlays();
         showScreen('screen-menu');
-        break;
-      case 'back-to-scenario':
-        showScreen('screen-scenario');
         break;
       case 'continue-game': {
         const state = loadMostRecentSave();
@@ -249,19 +280,38 @@ function wireActions() {
       case 'goto-options':
         showScreen('screen-options');
         break;
+      case 'goto-hall':
+        hallReturn = document.querySelector('.screen.active')?.id || 'screen-menu';
+        renderHall();
+        showScreen('screen-hall');
+        break;
+      case 'back-from-hall':
+        showScreen(hallReturn === 'screen-hall' ? 'screen-menu' : hallReturn);
+        break;
       case 'quit-game':
         toast('Hru lze zavřít v prohlížeči.');
         break;
       case 'start-new-game': {
+        // no scenario menu: every chronicle starts on the plough and rises in the same save
         const name = document.getElementById('input-ruler-name').value.trim();
         const dynasty = document.getElementById('input-dynasty-name').value.trim();
-        const gender = document.querySelector('input[name="ruler-gender"]:checked')?.value || 'male';
-        startGame(createNewGame(name, dynasty, gender, pendingScenario));
+        // the chronicle starts with a man; daughters can still inherit later
+        startGame(createNewGame(name, dynasty, 'male'));
         break;
       }
       case 'close-panel':
         closePanels();
         break;
+      case 'edit-crest':
+        closePanels();
+        openCrestEditor(currentState, { onDone: () => { saveGame(currentState); refreshAllPanels(); toast('Erb rodu je změněn'); } });
+        break;
+      case 'make-heir': {
+        // the ruler names a younger child heir (family.js)
+        const line = makeHeir(currentState, Number(actionEl.dataset.i));
+        if (line) { toast(line); saveGame(currentState); closePerson(); openCharacter(currentState); refreshAllPanels(); }
+        break;
+      }
       case 'close-map':
         closeMap();
         break;
@@ -279,24 +329,12 @@ function wireActions() {
         closePerson();
         break;
       case 'continue-as-king':
-        // a victory that is not the end: the marshal and the magnate write on
-        if (currentState && currentState.gameOver && currentState.gameOver.canContinue) {
+        // saves from before the single chronicle ended on a coat of arms or a crown: carry them on
+        if (currentState && currentState.gameOver && ['crowned', 'ennobled'].includes(currentState.gameOver.type)) {
+          const type = currentState.gameOver.type;
           currentState.gameOver = null;
+          promote(currentState, type);
           saveGame(currentState);
-          startGame(currentState);
-          break;
-        }
-        // the noble took the throne: the same save carries on as the Panovník scenario
-        if (currentState && currentState.gameOver && currentState.gameOver.type === 'crowned') {
-          crownNoble(currentState);
-          saveGame(currentState);
-          toast(`${currentState.ruler.name} usedá na trůn.`);
-          startGame(currentState);
-        } else if (currentState && currentState.gameOver && currentState.gameOver.type === 'ennobled') {
-          // the peasant earned a coat of arms: the save carries on as the Šlechtic scenario
-          ennoblePeasant(currentState);
-          saveGame(currentState);
-          toast(`${currentState.ruler.name} přebírá tvrz v Pobřežní marce.`);
           startGame(currentState);
         }
         break;
@@ -308,19 +346,6 @@ function wireActions() {
       default:
         break;
     }
-  });
-
-  document.querySelectorAll('.scenario-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      if (card.classList.contains('locked')) {
-        toast('Tento scénář se ještě připravuje.');
-        return;
-      }
-      pendingScenario = card.dataset.scenario;
-      prepareNamingScreen(pendingScenario);
-      showScreen('screen-new-game');
-      document.getElementById('input-ruler-name').focus();
-    });
   });
 
   document.querySelectorAll('.book-tab').forEach((tab) => {
@@ -336,6 +361,10 @@ function wireActions() {
         openMap(currentState, { layer: 'trade' });
         return;
       }
+      if (panel === 'war') {
+        openMap(currentState, { layer: 'war' });
+        return;
+      }
       if (panel === 'character') {
         openCharacter(currentState);
         return;
@@ -343,34 +372,19 @@ function wireActions() {
       if (panel === 'court') renderCourtPanel(currentState);
       if (panel === 'houses') renderHousesPanel(currentState);
       if (panel === 'chronicle') renderChroniclePanel(currentState);
-      if (panel === 'treasury') renderTreasuryPanel(currentState);
-      if (panel === 'army') renderArmyPanel(currentState);
       openPanel(panel);
     });
   });
 
-  // the treasury and the army: build, tax, borrow, hire and dismiss
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('[data-act]');
-    if (!el || !currentState || el.disabled) return;
-    const d = el.dataset;
-    let res = null;
-    switch (d.act) {
-      case 'build': res = startBuilding(currentState, d.prov, d.key); break;
-      case 'tax': res = setTax(currentState, d.key); break;
-      case 'loan': res = takeLoan(currentState, d.key, Number(d.amount)); break;
-      case 'repay': res = repayLoan(currentState, Number(d.id)); break;
-      case 'hire': res = hireGeneral(currentState, Number(d.id)); break;
-      case 'dismiss': res = dismissGeneral(currentState, Number(d.id)); break;
-      case 'lead': res = setLead(currentState, Number(d.id)); break;
-      default: return;
-    }
-    if (!res) return;
-    toast(res.error || res.message);
-    if (!res.error) {
-      saveGame(currentState);
-      refreshAllPanels();
-    }
+  // the houses panel (Rody / Vazalové): a gift, the call of the levy, a fief, a marriage, taming a house
+  document.getElementById('houses-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-house-act]');
+    if (!btn || btn.disabled || !currentState) return;
+    const res = doHouseAction(currentState, btn.dataset.house, btn.dataset.houseAct);
+    if (res.pending) queueEvent(currentState, 'h_v_vzpoura_rodu'); // a failed taming: the house is about to rise
+    if (res.ok) saveGame(currentState);
+    refreshAllPanels();
+    toast(res.text);
   });
 
   // court cards (Dvůr) and family in the character sheet open the person detail
@@ -441,6 +455,7 @@ function wireKeyboard() {
     if (e.target.matches('input, textarea')) return;
 
     if (e.key === 'Escape') {
+      if (closeTownIfOpen()) return; // from a town back to the map first
       closeOverlays();
       return;
     }
@@ -454,6 +469,11 @@ function wireKeyboard() {
       else { closeOverlays(); openMap(currentState, { layer: 'trade' }); }
       return;
     }
+    if ((e.key === 'v' || e.key === 'V') && currentState && currentState.scenario !== 'sedlak') {
+      if (isMapOpen()) closeMap();
+      else { closeOverlays(); openMap(currentState, { layer: 'war' }); }
+      return;
+    }
     if (e.key === 'p' || e.key === 'P') {
       if (isCharacterOpen()) closeCharacter();
       else { closeOverlays(); openCharacter(currentState); }
@@ -461,6 +481,22 @@ function wireKeyboard() {
     }
     if (isOverlayOpen()) return;
 
+    // at the table: number keys pick a combat action, Enter rolls or continues
+    const table = document.querySelector('#choice-list .dice-panel');
+    if (table) {
+      if (/^[1-9]$/.test(e.key)) {
+        const act = table.querySelectorAll('.cb-action')[Number(e.key) - 1];
+        if (act && !act.disabled) act.click();
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (skipTypewriter()) return;
+        const primary = table.querySelector('.dice-primary');
+        if (primary && !primary.disabled) primary.click();
+      }
+      return;
+    }
     const buttons = [...document.querySelectorAll('#choice-list .choice-button')];
     if (/^[1-9]$/.test(e.key)) {
       const btn = buttons[Number(e.key) - 1];
@@ -531,16 +567,84 @@ document.addEventListener('kingdom:trade', (e) => {
   if (e.detail.message) toast(e.detail.message);
 });
 
-// a decree issued on the map: save, refresh the bars and tell the player
-document.addEventListener('kingdom:decree', (e) => {
+// the strip of mandatory contracts: a card opens the trade map on its market, "Splnit" sends the wagons
+function wireContractBar() {
+  const bar = document.getElementById('contract-bar');
+  if (!bar) return;
+  const open = (market) => { if (currentState) openMap(currentState, { layer: 'trade', market }); };
+  bar.addEventListener('click', (e) => {
+    if (!currentState) return;
+    if (e.target.closest('[data-ctb-toggle]')) { toggleContractBar(); renderContractBar(currentState); return; }
+    const go = e.target.closest('[data-ctb-fulfill]');
+    if (go) {
+      e.stopPropagation();
+      const res = fulfillContract(currentState, Number(go.dataset.ctbFulfill));
+      if (!res.error) saveGame(currentState);
+      refreshAllPanels();
+      toast(res.error || res.message);
+      return;
+    }
+    if (e.target.closest('[data-ctb-brod]')) { open('brod'); return; }
+    const card = e.target.closest('[data-ctb-open]');
+    if (card) {
+      const c = (currentState.trade?.contracts || []).find((x) => String(x.id) === card.dataset.ctbOpen);
+      if (c) open(c.dest);
+    }
+  });
+  bar.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-ctb-open]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.target.click();
+    }
+  });
+}
+
+// a campaign started or recalled on the map
+document.addEventListener('kingdom:war', (e) => {
   if (!currentState) return;
   saveGame(currentState);
   refreshAllPanels();
-  toast(`${currentState.scenario === 'sedlak' ? 'Naplánováno' : 'Výnos vydán'}: ${e.detail.label}`);
+  if (e.detail.message) toast(e.detail.message);
 });
 
+
+// building in a town or on the farm: save, refresh the bars and tell the player
+document.addEventListener('kingdom:build', (e) => {
+  if (!currentState) return;
+  if (!e.detail.error) saveGame(currentState);
+  refreshAllPanels();
+  if (e.detail.message) toast(e.detail.message);
+});
+
+// gear bought in the character sheet
+document.addEventListener('kingdom:buy', async (e) => {
+  if (!currentState) return;
+  const { buyItem } = await import('./gear.js');
+  const res = buyItem(currentState, e.detail.key);
+  if (!res.error) saveGame(currentState);
+  refreshAllPanels();
+  const view = document.getElementById('character-view');
+  const scroll = view.scrollTop;
+  openCharacter(currentState);
+  view.scrollTop = scroll;
+  toast(res.error || res.message);
+});
+
+// a conversation at court: save, refresh the court and show the answer in the sheet
+document.addEventListener('kingdom:talk', (e) => {
+  if (!currentState) return;
+  saveGame(currentState);
+  refreshAllPanels();
+  if (e.detail.closed) { closePerson(); openCharacter(currentState); toast(e.detail.text); return; }
+  renderPersonSheet(currentState, e.detail.role);
+});
+
+initBookTabs();
 wireActions();
 wireMapChrome();
+wireContractBar();
+wireTalk();
 wireKeyboard();
 wireMenuAmbience();
 wireClickSound();

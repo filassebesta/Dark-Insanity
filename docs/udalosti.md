@@ -2,7 +2,7 @@
 
 Vygenerováno z `js/events*.js`. Jména v hranatých závorkách hra doplní podle aktuálního stavu.
 
-Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scénář **Sedlák**: 47 (počty včetně společných rodinných, obchodních a povahových událostí) · Rodina: 9 · Krize a ozvěny zvlášť · Ekonomika a doba: 20 · Kariéra, korouhve a vojevůdci: 26.
+Scénář **Panovník**: 82 událostí · Scénář **Šlechtic**: 32 událostí · Scénář **Sedlák**: 33 událostí (+ 3 krize, 2 ozvěny) · Krize: 7 · Ozvěny rozhodnutí: 17 · Povahy rádců a výchova: 5 · Obchod: 6 · Stavby: 16 (12 království, 4 grunt) · Zranění: 3 · Ambice: 1 (nabídka cílů) · Válka: 10 · Zbojníci: 3 · Velké rody a vazalové: 17 (11 pro Šlechtice, 15 pro Panovníka). Volby označené ⚔ se bojují po kolech s k6, ostatní riskantní volby se hází k%.
 
 ## Scénář Panovník
 
@@ -181,19 +181,18 @@ Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scéná
 
 ### 23. Dědic dospěl  `dedic_dospel`
 
-> Dědic [heir.name] dovršil šestnácti let. Je čas rozhodnout o jeho budoucnosti, a tím i o budoucnosti rodu [dynastyName].
+> Dědic [heir] dovršil šestnácti let. Je čas rozhodnout o jeho budoucnosti — a tím i o budoucnosti rodu [rod].
 
-1. Domluvit sňatek se sousedním rodem *(jen za určitých okolností)*
+1. Domluvit sňatek se sousedním rodem
 2. Svěřit dědici velení posádky na hranici *(riskantní volba)*
 3. Ponechat ho u dvora po svém boku
 
 ### 24. Smrt rádce  `smrt_radce`
 
-> [target.Old] [target.role] [target.name] [target.died] ve věku [target.age] let. Dvůr truchlí — a zároveň už se šeptá, kdo usedne na uprázdněné místo.
+> Starý/á [rádce] [target] zemřel(a) ve věku [target] let. Dvůr truchlí — a zároveň už se šeptá, kdo usedne na uprázdněné místo.
 
 1. Jmenovat zkušeného šlechtice
 2. Povýšit mladého a oddaného služebníka
-3. Nechat radu, ať si zvolí sama
 
 ### 25. Nespokojený rádce  `nespokojeny_radce`
 
@@ -261,10 +260,10 @@ Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scéná
 
 ### 33. Narození dítěte  `krest_ditete`
 
-> Rodu [dynastyName] se narodil [newborn.word] [newborn.name]. Celý dům je vzhůru, kněží chystají křest a sousedé posílají dary. Jak oslavit nový přírůstek?
+> V hradní komnatě se narodilo zdravé dítě. Celý hrad je vzhůru, kněží chystají křest a šlechta posílá dary. Jak oslavit nový přírůstek rodu [rod]?
 
-1. Velká slavnost pro všechny poddané
-2. Skromný křest v kapli
+1. Velká slavnost pro celé město
+2. Skromný křest v hradní kapli
 
 ### 34. Malíř u dvora  `portret_vladce`
 
@@ -615,7 +614,7 @@ Scénář **Panovník**: 95 událostí · Scénář **Šlechtic**: 48 · Scéná
 
 ### 78. Nabídka sňatku  `cizi_princezna`
 
-> Vzdálený král posílá posly s nabídkou: jeho dítě by se mohlo stát chotí dědice [heir.name]. Věno je štědré, ale ta země je daleko a její spory taky.
+> Vzdálený král posílá posly s nabídkou: jeho dítě by se mohlo stát chotí dědice [heir]. Věno je štědré, ale ta země je daleko a její spory taky.
 
 1. Přijmout nabídku
 2. Zeptat se dědice, co chce
@@ -1167,85 +1166,70 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Jít a odvést poctivou práci
 2. Poslat místo sebe čeleď
-3. Vymluvit se na nemoc *(riskantní volba)*
-4. Ať jde za mě [spouse.name], já sklidím doma *(jen za určitých okolností)*
-5. Jako rychtář rozepsat robotu spravedlivě na celou ves *(jen za určitých okolností)*
+3. Vymluvit se na nemoc
 
 ### 2. Dráb si přišel  `s_drab`
 
 > Panský dráb stojí na zápraží a tvrdí, že dávky jsou letos vyšší. Na listině nic takového není, ale on číst umí a ty ne. Aspoň si to myslí.
 
 1. Zaplatit, ať je pokoj
-2. Trvat na tom, co stojí v listině *(riskantní volba)*
-3. Vyhodit ho ze dvora *(riskantní volba)*
-4. Poslat pro [chancellor.titleAcc] a pro listinu *(jen za určitých okolností)*
-5. Připomenout mu, že svobodný člověk robotu nedluží *(jen za určitých okolností)*
+2. Trvat na tom, co stojí v listině
+3. Vyhodit ho ze dvora
 
 ### 3. Pán projíždí vsí  `s_pan_navsteva`
 
 > [lord.Title] [lord.name] projíždí s družinou vsí Lipnice a zastavil se právě u tvého gruntu. Koně jsou žízniví, družina hladová a pánův pohled zkoumá tvou stodolu.
 
 1. Pohostit družinu tím nejlepším
-2. Schovat dobrou úrodu a ukázat bídu *(riskantní volba)*
-3. Postěžovat si na drába *(riskantní volba)*
-4. Představit pánovi svého syna *(riskantní volba, jen za určitých okolností)*
+2. Schovat dobrou úrodu a ukázat bídu
+3. Postěžovat si na drába
 
 ### 4. Panský hon  `s_pansky_hon`
 
 > Panský hon se řítí přes tvé pole. Psi, koně a pánovi hosté dupou v obilí, které mělo živit tvou rodinu přes zimu.
 
-1. Protestovat u pána *(riskantní volba)*
+1. Protestovat u pána
 2. Mlčet a sbírat, co zbylo
 3. Nabídnout se jako honec za groš
-4. Postavit se koním do cesty *(riskantní volba)*
-5. Jako rychtář sepsat škody celé vsi a předložit je pánovi *(jen za určitých okolností)*
 
 ### 5. Jelen v panském lese  `s_pytlactvi`
 
 > Zásoby docházejí a v panském lese se pase jelen. Stačí jedna noc, jedna smyčka a nikdo se to nedozví. Za pytláctví se ale věší.
 
-1. Jít v noci do lesa *(riskantní volba)*
+1. Jít v noci do lesa
 2. Požádat pána o obilí na dluh
 3. Utáhnout opasky
-4. Vzít s sebou [spymaster.titleAcc], zná hajného *(riskantní volba, jen za určitých okolností)*
 
 ### 6. Sedláci se bouří  `s_povstani`
 
 > V okolních vsích se sedláci bouří proti robotě. Vůdce povstání čeká v krčmě u [spymaster.name] a hledá muže, kteří se nebojí. Kdo se přidá, může vyhrát svobodu. Nebo provaz.
 
-1. Přidat se k povstání *(riskantní volba)*
+1. Přidat se k povstání
 2. Zůstat stranou
 3. Udat vůdce pánovi
-4. Poslat povstalcům v noci chleba a zůstat doma
-5. Jako svobodný člověk vyjednávat mezi pánem a vsí *(riskantní volba, jen za určitých okolností)*
 
 ### 7. Nový rychtář  `s_rychtar_volba`
 
 > Starý rychtář už nevidí ani na listinu, natož na sousedy. Ves volí nového a několik hlasů padlo i na tebe. Rychtář má od pána groš a od vsi starosti.
 
-1. Ucházet se o úřad *(riskantní volba)*
+1. Ucházet se o úřad
 2. Podpořit souseda
-3. Koupit si hlasy pivem v krčmě *(riskantní volba, jen za určitých okolností)*
-4. Nechat se přemlouvat, ať to vypadá, že o úřad nestojíš *(riskantní volba)*
 
 ### 8. Trh v Brodné  `s_trh`
 
 > V Brodné je velký trh. Kupci z jihu, kováři, dobytkáři i šejdíři. S trochou štěstí se tu dá vydělat. S trochou smůly přijít o všechno.
 
 1. Prodat tele
-2. Koupit nový pluh *(jen za určitých okolností)*
-3. Smlouvat o lepší kus dobytka *(riskantní volba)*
-4. Prodat přebytek obilí, dokud je dobrá cena *(jen za určitých okolností)*
-5. Ať poprvé smlouvá [heir.name] *(riskantní volba, jen za určitých okolností)*
+2. Koupit nový pluh
+3. Smlouvat o lepší kus dobytka
 
 ### 9. Krupobití  `s_krupobiti`
 
 > Z černého mraku se sypaly kroupy velké jako holubí vejce. Obilí leží rozmlácené v blátě a do žní daleko.
 
 1. Rychle zasít znovu
-2. Prosit pána o odpuštění dávek *(riskantní volba)*
+2. Prosit pána o odpuštění dávek
 3. Uspořádat procesí za dobrou úrodu
-4. Jako rychtář vést celou ves k pánovi *(riskantní volba, jen za určitých okolností)*
 
 ### 10. Slabé žně  `s_spatna_uroda`
 
@@ -1254,25 +1238,22 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Propustit část čeledi
 2. Prodat krávu
 3. Vydržet a šetřit
-4. Poslat syna na zimu do služby do Brodné *(jen za určitých okolností)*
 
 ### 11. Hoří stodola  `s_pozar_stodoly`
 
 > V noci chytila stodola. Jestli od lucerny, od blesku, nebo od souseda Hrubého, se kterým se léta přeš o mez, nikdo neví.
 
 1. Postavit ji znovu se sousedy
-2. Postavit ji sám, bez cizí pomoci
-3. Obvinit souseda Hrubého *(riskantní volba)*
-4. Domluvit se s [marshal.titleIns] na železném kování *(jen za určitých okolností)*
+2. Postavit ji sám bez cizí pomoci
+3. Obvinit souseda Hrubého
 
 ### 12. Vlci u ovčína  `s_vlci`
 
 > Za mrazivých nocí chodí vlci až k ovčínu. Dvě ovce už chybí a psi se bojí vyjít ven.
 
-1. Počkat na ně s kopím *(riskantní volba)*
+1. Počkat na ně s kopím
 2. Nastražit oka a jámy
 3. Zavřít stádo a čekat na jaro
-4. Jít na ně spolu s [marshal.titleIns] *(riskantní volba, jen za určitých okolností)*
 
 ### 13. Mor v kraji  `s_mor`
 
@@ -1280,27 +1261,22 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Zavřít grunt a nikoho nepouštět
 2. Utéct s rodinou do lesa
-3. Pomáhat nemocným ve vsi *(riskantní volba)*
-4. Poslat děti k příbuzným do hor *(jen za určitých okolností)*
+3. Pomáhat nemocným ve vsi
 
 ### 14. Mlynář šidí  `s_mlynar`
 
 > Z pytle obilí se vrátilo míň mouky, než by mělo. Mlynář krčí rameny: mlýn prý ztrácí. Jenže jen tvoje obilí.
 
-1. Postavit se mu na mlýnici *(riskantní volba)*
+1. Postavit se mu na mlýnici
 2. Vozit obilí do jiného mlýna
 3. Mlčet
-4. Přistihnout ho přímo u vah *(riskantní volba)*
-5. Jako rychtář nechat převážit pytle celé vsi *(jen za určitých okolností)*
 
 ### 15. Cizí osivo  `s_kramar`
 
 > Potulný kramář nabízí osivo z jihu. Prý roste dvakrát rychleji a snese sucho i mráz. Prý.
 
-1. Koupit a zkusit to *(riskantní volba, jen za určitých okolností)*
+1. Koupit a zkusit to
 2. Poslat ho dál
-3. Koupit jen hrst a zasít ji na kousku pole *(riskantní volba, jen za určitých okolností)*
-4. Vyzpovídat ho, odkud to osivo vlastně je *(riskantní volba)*
 
 ### 16. Hrnec v brázdě  `s_poklad`
 
@@ -1309,7 +1285,6 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Nechat si ho a mlčet
 2. Odevzdat ho pánovi
 3. Darovat ho kostelu
-4. Rozdělit se s [chancellor.titleIns], ať to zůstane mezi námi *(jen za určitých okolností)*
 
 ### 17. Peníze na dluh  `s_lichvar`
 
@@ -1317,26 +1292,22 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Půjčku vzít
 2. Odmítnout
-3. Půjčit si raději u [chancellor.titleGen], bez úroku *(jen za určitých okolností)*
-4. Vyhodit ho ze dvora, lichva je hřích
 
 ### 18. Lichvář je zpátky  `s_lichvar_splatka`
 
 > Lichvář stojí na zápraží s knihou pod paží. Dvacet grošů se za dva roky proměnilo ve třicet.
 
-1. Splatit všechno *(jen za určitých okolností)*
-2. Vyjednat odklad *(riskantní volba)*
+1. Splatit všechno
+2. Vyjednat odklad
 3. Dát mu do zástavy pole
-4. Požádat pána, ať lichváře z panství vykáže *(riskantní volba, jen za určitých okolností)*
 
 ### 19. Horečka  `s_nemoc_ditete`
 
 > [heir.name] leží v horečce a nepoznává ani vlastní mámu. Do rána se rozhodne. Pomoc je drahá, a ta nejlevnější je kořenářka za lesem.
 
-1. Poslat pro kořenářku *(riskantní volba)*
-2. Pozvat faráře k modlitbám *(riskantní volba)*
-3. Přivést ranhojiče z Brodné *(jen za určitých okolností)*
-4. Bdít u lůžka celé noci, ty i [spouse.name] *(riskantní volba, jen za určitých okolností)*
+1. Poslat pro kořenářku
+2. Pozvat faráře k modlitbám
+3. Přivést ranhojiče z Brodné
 
 ### 20. Čemu se bude učit  `s_vychova`
 
@@ -1345,8 +1316,6 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Do učení v kovárně
 2. Do klášterní školy
 3. Nechat doma na gruntu
-4. K [chancellor.titleDat] na písaře *(jen za určitých okolností)*
-5. Ke [spymaster.titleDat] do krčmy, ať pozná svět
 
 ### 21. Svatba ve vsi  `s_svatba`
 
@@ -1355,53 +1324,46 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Nabídnout dvůr a stoly na hostinu
 2. Přinést pěkný dar
 3. Zůstat doma u práce
-4. Postarat se, aby [heir.name] tančil s tou pravou *(riskantní volba, jen za určitých okolností)*
 
 ### 22. Mez se posunula  `s_spor_o_mez`
 
 > Soused Hrubý přeoral mez o dobré tři brázdy. Tvrdí, že tam vždycky byla. Kámen, který ji značil, se nějak ztratil.
 
-1. Jít za rychtářem *(riskantní volba)*
-2. Vyřídit si to s Hrubým po svém *(riskantní volba)*
+1. Jít za rychtářem
+2. Vyřídit si to s Hrubým po svém
 3. Ustoupit, pro pár brázd se nehádat
-4. Jako rychtář nechat mez přeměřit před svědky *(jen za určitých okolností)*
-5. Nabídnout Hrubému směnu: louku za klid
 
 ### 23. Pomluva  `s_carodejnictvi`
 
 > Sousedce pošla kráva a ves si šeptá, že [spouse.name] byl večer u jejího chléva. Farář se ptá, kdo v rodě [dynastyName] umí zaříkávat.
 
-1. Postavit se pomluvě před celou vsí *(riskantní volba)*
+1. Postavit se pomluvě před celou vsí
 2. Zaplatit faráři za mši a svěcenou vodu
 3. Nechat to na faráři
-4. Zjistit, proč ta kráva doopravdy pošla *(riskantní volba)*
 
 ### 24. Večer v krčmě  `s_krcma`
 
 > V krčmě se pije, hraje v kostky a mluví. [spymaster.Title] [spymaster.name] ti nalévá a mrkne: kdo si dnes připlatí, ten zítra něco ví.
 
-1. Zaplatit pár piv a poslouchat *(riskantní volba)*
-2. Zahrát si v kostky *(riskantní volba)*
+1. Zaplatit pár piv a poslouchat
+2. Zahrát si v kostky
 3. Jít domů včas
-4. Zaplatit rundu celé krčmě *(jen za určitých okolností)*
 
 ### 25. Nový zvon  `s_zvon`
 
 > Starý zvon na kostelíku praskl. Farář obchází ves a vybírá na nový. Kdo přispěje nejvíc, toho jméno bude vyryto na okraji zvonu.
 
-1. Přispět štědře *(jen za určitých okolností)*
+1. Přispět štědře
 2. Odpracovat to při stavbě
-3. Nedat nic, groše jsou potřeba doma
-4. Dát do zvonoviny prsten po předcích
+3. Nedat nic
 
 ### 26. Desátek  `s_desatek`
 
 > Farář přišel pro desátek. Každý desátý snop patří kostelu, tak to bylo vždycky. Letos je ale snopů málo a farář tlustý.
 
 1. Zaplatit celý desátek
-2. Vyjednat polovinu *(riskantní volba)*
+2. Vyjednat polovinu
 3. Odmítnout
-4. Odvést desátek prací na farském poli
 
 ### 27. Odvod  `s_odvod`
 
@@ -1409,26 +1371,24 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Jít osobně
 2. Poslat čeledína
-3. Vykoupit se *(jen za určitých okolností)*
-4. Půjde [heir.name], je čas *(riskantní volba, jen za určitých okolností)*
+3. Vykoupit se
 
 ### 28. Bitva  `s_bitva`
 
 > Pod korouhví krále stojíš v první řadě sedláků s kopím v ruce. Naproti se řadí jezdci v železe. Rytíři za vašimi zády čekají, kdo uteče první.
 
-1. Vrhnout se do první řady *(riskantní volba, jen za určitých okolností)*
-2. Vrhnout se do první řady *(riskantní volba, jen za určitých okolností)*
+1. Vrhnout se do první řady
+2. Vrhnout se do první řady
 3. Držet se vzadu a přežít
-4. Plenit nepřátelský tábor *(riskantní volba)*
+4. Plenit nepřátelský tábor
 
 ### 29. Výkup z poddanství  `s_vykup`
 
 > V truhle pod postelí leží víc grošů, než kdy rod [dynastyName] měl. Za ně se dá koupit to nejcennější: svoboda. [lord.Title] [lord.name] je ochoten jednat.
 
 1. Zaplatit pánovi plnou cenu
-2. Smlouvat o cenu *(riskantní volba)*
-3. Ještě počkat, ať je v truhle rezerva
-4. Požádat [chancellor.titleAcc] o přímluvu u pána *(jen za určitých okolností)*
+2. Smlouvat o cenu
+3. Ještě počkat
 
 ### 30. Pole na prodej  `s_pole`
 
@@ -1436,16 +1396,13 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Koupit pole
 2. Nechat to být
-3. Koupit jen louku u potoka *(jen za určitých okolností)*
-4. Koupit pole napůl s rodinou snachy *(jen za určitých okolností)*
 
 ### 31. Zemanský statek  `s_zemansky_statek`
 
 > Starý zeman z Pobřežní marky zemřel bez dědiců a jeho tvrz je na prodej i s právem erbu. Kdo ji koupí a dostane královo potvrzení, bude šlechtic. Peníze máš. Královská kancelář ale sedlákům nerada věří.
 
-1. Koupit tvrz a žádat o erb *(riskantní volba)*
-2. Ještě ne, nejdřív víc slávy a víc grošů
-3. Koupit tvrz a požádat pány z Bílé Brány o doporučení *(riskantní volba, jen za určitých okolností)*
+1. Koupit tvrz a žádat o erb
+2. Ještě ne
 
 ### 32. Rytířský pás  `s_pasovani`
 
@@ -1453,7 +1410,15 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 
 1. Pokleknout a přijmout pás
 2. Odmítnout, grunt je víc než meč
-3. Přijmout pás, ale vyprosit si, aby grunt zůstal rodině
+
+### 33. Všední dny  `s_klidne_obdobi`
+
+> Nic zvláštního se neděje. Dráb nechodí, nebe je klidné a práce na gruntu je pořád dost. Čemu se [ruler.name] letos věnuje?
+
+1. Pracovat na poli od tmy do tmy
+2. Opravit stavení a ohrady
+3. Chodit mezi sousedy
+4. Naučit se počítat od rychtáře
 
 ### Krize a ozvěny sedláka
 
@@ -1464,7 +1429,6 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Porazit krávu
 2. Prosit pána o obilí
 3. Propustit čeleď
-4. Obejít sousedy s prosbou
 
 ### 2. Ani groš  `krize_s_bida`
 
@@ -1473,23 +1437,21 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Prodat dobytek
 2. Najmout se na panský dvůr za mzdu
 3. Půjčit si od rychtáře
-4. [heir.name] půjde do služby za mzdu *(jen za určitých okolností)*
 
 ### 3. Hrozba vyhnání  `krize_s_nemilost`
 
 > Dráb přinesl vzkaz: [lord.title] [lord.name] má rodu [dynastyName] dost. Ještě jedna stížnost a grunt dostane jiný hospodář.
 
 1. Jít na panský dvůr a prosit
-2. Přinést pánovi dar *(jen za určitých okolností)*
+2. Přinést pánovi dar
 3. Odvést robotu navíc
-4. Poprosit [chancellor.titleAcc], ať se za rod přimluví *(jen za určitých okolností)*
 
 ### 4. Kdo viděl hrnec  `ozvena_s_poklad`
 
 > Krčmářův syn tenkrát pásl husy u tvého pole a viděl, co jsi vyoral. Teď chce podíl. Jinak to řekne drábovi.
 
 1. Zaplatit mu za mlčení
-2. Zapírat *(riskantní volba)*
+2. Zapírat
 3. Přiznat se pánovi
 
 ### 5. Jidáš z Lipnice  `ozvena_s_udavac`
@@ -1499,16 +1461,6 @@ Poddaný na gruntu ve vsi Lipnice. Cíl: svoboda (svobodník) a pak erb (drobný
 1. Uspořádat hostinu pro celou ves
 2. Požádat pána o ochranu
 3. Snést to
-
-### Klidné období sedláka  `s_klidne_obdobi`
-
-> Nic zvláštního se neděje. Dráb nechodí, nebe je klidné a práce na gruntu je pořád dost. Čemu se [ruler.name] letos věnuje?
-
-1. Pracovat na poli od tmy do tmy
-2. Opravit stavení a ohrady
-3. Chodit mezi sousedy
-4. Naučit se počítat od rychtáře
-5. Věnovat se dětem a učit je, co umíš *(jen za určitých okolností)*
 
 ## Povahy rádců a výchova dědice
 
@@ -1551,92 +1503,6 @@ Události podle povahy rádců běží ve všech scénářích, výchova dědice
 1. Poslat dědice ke královskému dvoru
 2. Učit se správě panství
 3. Vycvičit dědice v družině
-
-## Rodina (všechny scénáře)
-
-Narození, úmrtí, sňatky a poručnictví (viz `js/family.js`). Události se štítkem „vynucená“ přicházejí samy, když se v rodině něco stane; ostatní se losují, když dávají smysl (vládce bez choti, dědic v letech na ženění, čerstvě narozené dítě).
-
-### 1. Smutek v rodě  `rodina_smrt` · Panovník, Šlechtic, Sedlák · vynucená
-
-> Zemřel [dead.name], [dead.your] [dead.rel]. Bylo mu [dead.ageText]. [dead.cause] Dům ztichl a všichni čekají, co uděláš.
-
-1. Vystrojit pohřeb, na který země nezapomene *(jen za určitých okolností)*
-2. Pohřbít v tichosti v rodové hrobce *(jen za určitých okolností)*
-3. Zjistit, jestli ta smrt byla opravdu náhoda *(riskantní volba, jen za určitých okolností)*
-4. Pohřeb s karem pro celou ves *(jen za určitých okolností)*
-5. Jen farář, rodina a hrob pod lípou *(jen za určitých okolností)*
-6. Ráno zase na pole, práce nepočká *(jen za určitých okolností)*
-7. Zůstat doma s rodinou a nechat svět chvíli čekat *(jen za určitých okolností)*
-
-### 2. Poručnictví  `rodina_porucnictvi` · Panovník, Šlechtic, Sedlák · vynucená
-
-> [ruler.name] je teprve chlapec, který sotva dosáhne na stůl. Až do šestnácti let za něj musí někdo rozhodovat, a každý v domě má jasno, kdo by to měl být.
-
-1. Poručníkem bude otec [parent.name] *(jen za určitých okolností)*
-2. Správu povede [chancellor.title] [chancellor.name] *(riskantní volba, jen za určitých okolností)*
-3. [ruler.name] povede rod sám, jen s radou starších
-
-### 3. Trůn bez královny  `rodina_snatek` · Panovník
-
-> Trůn bez královny je jen polovina trůnu. [chancellor.Title] [chancellor.name] přinesl seznam jmen: cizí princezny, dcery domácích pánů a jedno jméno, o kterém celý dvůr ví, ale nikdo ho nevysloví.
-
-1. Sňatek s princeznou z ciziny
-2. Dcera mocného domácího pána
-3. Sňatek z lásky, ať si dvůr říká, co chce *(riskantní volba)*
-4. Zůstat sám, dědice už rod má *(jen za určitých okolností)*
-
-### 4. Rod bez paní  `n_snatek` · Šlechtic
-
-> Tvrz bez paní je jen kamenný dům. [chancellor.Title] [chancellor.name] počítá věna a [spymaster.title] [spymaster.name] zjišťuje, kdo s kým spí. Ze všech nabídek se nejvíc mluví o rodu [house.name].
-
-1. Sňatek s rodem [house.short]
-2. Bohatá kupecká dcera z Přístavu Mark
-3. Sňatek z lásky *(riskantní volba)*
-4. Zůstat sám *(jen za určitých okolností)*
-
-### 5. Grunt bez hospodyně  `s_snatek` · Sedlák
-
-> Grunt bez hospodyně je jako vůz bez kola. Děti chodí neučesané, chlév je vzhůru nohama a [spymaster.title] [spymaster.name] už u výčepu jmenuje tři nevěsty. Teta z Brodné přidala čtvrtou.
-
-1. Selka ze sousedního gruntu, s věnem
-2. Mlynářova dcera
-3. Děvečka, která ti léta pomáhá
-4. Vdova z vedlejší vsi, s vlastními dětmi *(jen za určitých okolností)*
-5. Zůstat sám *(jen za určitých okolností)*
-
-### 6. Křtiny  `s_krtiny` · Sedlák
-
-> V seknici pláče [newborn.word] [newborn.name], zdravý a hlasitý. Farář čeká v kostele a ves čeká na zápraží. Křtiny jsou první věc, kterou o novém člověku celá Lipnice uslyší.
-
-1. Křtiny s muzikou pro celou ves
-2. Požádat pána z Bílé Brány o kmotrovství *(riskantní volba)*
-3. Kmotrem ať je [marshal.name] z kovárny
-4. Skromně, jen kmotři a farář
-
-### 7. Námluvy  `s_namluvy` · Sedlák
-
-> [heir.name] je v letech, kdy se na posvícení netančí jen pro radost. Ves už šeptá o Rozárce z mlýna. Dohazovačka z Brodné přinesla jiné jméno: bohatý grunt, jen nevěsta je o deset let starší.
-
-1. Domluvit bohatý sňatek přes dohazovačku
-2. Nechat ho, ať si vezme, koho má rád
-3. Hledat nevěstu ze svobodného rodu *(jen za určitých okolností)*
-4. Ještě počkat, na gruntu ho potřebujeme
-
-### 8. Uprázdněný úřad  `n_smrt_sluzebnika` · Šlechtic · vynucená
-
-> [target.Old] [target.role] [target.name] [target.died] ve věku [target.age] let. Sloužil rodu [dynastyName] věrně, nebo aspoň dlouho. Teď je místo prázdné a o slovo se hlásí tři lidé.
-
-1. Povýšit někoho z vlastní družiny
-2. Najmout zkušeného člověka z cizích služeb
-3. Přijmout člověka, kterého doporučil král
-
-### 9. Pohřeb ve vsi  `s_smrt_souseda` · Sedlák · vynucená
-
-> [target.Old] [target.role] [target.name] [target.died] ve věku [target.age] let. Celá Lipnice šla za rakví a teď se u studny řeší jediné: kdo po něm převezme, co tu nechal.
-
-1. Podpořit, ať to převezme jeho dítě
-2. Přimluvit se u pána za vlastního člověka *(riskantní volba)*
-3. Nechat to na pánovi a na vsi
 
 ## Obchod (všechny scénáře)
 
@@ -1689,474 +1555,618 @@ Přepadení karavany a pirátů přijde samo, když se náklad cestou dostane do
 1. Loď postavit
 2. Spokojit se s pronajatými loděmi
 
-## Ekonomika a doba (všechny scénáře)
+## Stavby ve městech a na gruntu
 
-Události spouští doba (neúroda, mor dobytka, piráti, znehodnocená mince…) nebo dluhy; některé se losují běžně.
+Přijdou jen tehdy, když v sídle stojí příslušná stavba. `[ve městě]` hra nahradí konkrétním sídlem (v Brodu, ve Vlčím Údělu…).
 
-### 1. Neúroda v kraji [province.name]  `e_neuroda`
+### 1. Oheň nad střechami  `t_pozar`
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+> [Ve městě] hoří. Oheň vyskočil z pekárny u cesty a vítr ho žene přes doškové střechy. Lidé běhají s vědry, ale plameny jsou rychlejší než oni.
 
-> Zrno zplanulo na polích a v kraji [province.name] se mele kůra s otrubami. Obilí po celé zemi zdražuje a kupci v Brodu si mnou ruce. Lidé se dívají k pánovi, který má sýpky.
+1. Poslat vojáky hasit *(riskantní volba)*
+2. Strhnout domy v cestě ohni
+3. Svolat lid k modlitbě o déšť *(riskantní volba)*
 
-1. Otevřít sýpky a rozdat obilí
-2. Nakoupit obilí v cizině
-3. Prodávat obilí ze sýpek za vysokou cenu
-4. Odpustit kraji letošní dávky
+### 2. Horečka v ulicích  `t_nakaza`
 
-### 2. Sucho  `e_sucho`
+> [Ve městě] se lidé začali probouzet s horečkou a skvrnami na krku. Lazebníci krčí rameny a kněží zvoní umíráčkem čím dál častěji.
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+1. Otevřít špitál nemocným *(jen někdy)*
+2. Zavřít cesty a nikoho nepouštět
+3. Nechat to na lazebnících *(riskantní volba)*
 
-> Od jara nespadla kapka. Brodnice je mělká, že se dá přejít suchou nohou, studny ve vsích vysychají a dobytek bučí žízní. Kněží volají k modlitbám, stavitelé ke studnám.
+### 3. Cech žádá výsady  `t_cech_vysady`
 
-1. Dát kopat nové studny a náhony
-2. Uspořádat procesí za déšť *(riskantní volba)*
-3. Šetřit zásoby a čekat
+> Cechmistři [ve městě] přišli v nejlepších šatech a s pečetí na listině. Chtějí, aby nikdo mimo cech nesměl ve městě prodávat sukno — a aby jim to vládce potvrdil navždy.
 
-### 3. Mor dobytka  `e_mor_dobytka`
+1. Udělit cechu výsady
+2. Odmítnout — trh má být svobodný *(riskantní volba)*
+3. Výsady prodat za zlato
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+### 4. Mistr stavitel  `t_stavitel`
 
-> V kraji [province.name] padají krávy a ovce, jako by je kosil neviditelný sedlák. Pastýři pálí mršiny na hranicích a sousední kraje zavírají cesty pro dobytek.
+> Na staveniště [ve městě] přišel cizí mistr s olovnicí za pasem. Prohlédl lešení, plivl a řekl, že tohle by se svými lidmi postavil za polovinu času. Za odpovídající cenu, pochopitelně.
 
-1. Dát vybít nakažená stáda
-2. Povolat zvěrolékaře z Jižní říše *(riskantní volba)*
-3. Uzavřít kraj a nechat mor dohořet
+1. Najmout ho na tuhle stavbu *(jen někdy)*
+2. Nabídnout mu stálou službu *(jen někdy)*
+3. Poslat ho dál
 
-### 4. Nová žíla v kraji [province.name]  `e_lozisko`
+### 5. Kasárna bez žoldu  `t_zold`
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+> Posádka kasáren [ve městě] dva měsíce neviděla ani groš. Vojáci sedí na nádvoří, místo cvičení hrají v kostky o vlastní zbraně a velitel posílá posla, že dlouho je už neudrží.
 
-> Horníci v kraji [province.name] narazili na žílu tak bohatou, že se kámen leskne i ve tmě. Na místo se už sjíždějí kupci, dobrodruzi a lidé, kteří s krumpáčem nikdy nepracovali.
+1. Vyplatit žold *(jen někdy)*
+2. Slíbit žold po žních *(riskantní volba)*
+3. Rozpustit posádku
 
-1. Postavit tu důl na vlastní náklady
-2. Prodat těžební právo kupcům
-3. Nechat lidi kopat a vybírat desátek
+### 6. Lupiči před branou  `t_najezd`
 
-### 5. Černé plachty  `e_pirati`
+> Za úsvitu se z lesa vynořila tlupa lupičů na koních. Míří k branám, protože [ve městě] je co brát: plné sklady, kostelní stříbro a všechno, co se dá odvézt nebo zapálit.
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+1. Zavřít brány a bránit hradby *(jen někdy)*
+2. Vyjet proti nim *(riskantní volba)*
+3. Vyplatit je *(jen někdy)*
 
-> Na Šedém moři se objevily lodě bez vlajky. Přepadly dvě kupecké lodě u Pobřežní marky a třetí odvlekly i s posádkou. Kapitáni odmítají vyplout a clo z přístavů vysychá.
+### 7. Obyvatelé chtějí víc  `t_mestska_prava`
 
-1. Vyzbrojit lodě a vyhnat piráty *(riskantní volba)*
-2. Zaplatit pirátům, ať táhnou jinam
-3. Najmout pirátského kapitána proti ostatním *(riskantní volba)*
-4. Přečkat to, piráti zase odplují
+> Konšelé [ve městě] přinesli prosbu: sídlo vyrostlo, lidí přibylo a chtějí práva, jaká mají větší místa — vlastní trh, soud a pečeť. Jsou ochotni za ně leccos nabídnout.
 
-### 6. Lehká mince  `e_mince`
+1. Udělit práva jako dar
+2. Práva prodat za zlato
+3. Odmítnout
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+### 8. Poutníci  `t_pout`
 
-> Po zemi koluje mince, ve které je víc mědi než stříbra. Kupci zdražují, sedláci nechtějí brát peníze za zrno a [chancellor.title] [chancellor.name] hlásí, že daně sice přicházejí, ale nejsou nic platné.
+> Ke kostelu [ve městě] se sjíždějí poutníci. Prý tam slepá stařena po mši prohlédla. Cesty jsou plné lidí s holemi a mušlemi na kloboucích — a všichni mají hlad i měšec.
 
-1. Přerazit všechnu minci na poctivou *(jen za podmínky)*
-2. Razit ještě lehčí mince a vydělat na tom *(jen za podmínky)*
-3. Chtít platby ve stříbře a v naturáliích *(jen za podmínky)*
-4. Vypátrat penězokazy *(riskantní volba)*
-5. Přijmout ztrátu, časem se to srovná
+1. Vybírat od poutníků mýto
+2. Pohostit poutníky
 
-### 7. Cechy zavřely dílny  `e_cechy`
+### 9. Mlynář šidí  `t_mlynar`
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+> Sedláci, kteří melou [ve městě], si stěžují: mlynář prý bere víc, než mu patří, a mouku vrací lehčí, než přivezli obilí. Mlynář přísahá na svou mlýnskou váhu.
 
-> Tkalci, kováři a soukeníci v kraji [province.name] zavřeli dílny. Mistři cechů chtějí právo volit radu, nižší poplatky a zákaz cizích řemeslníků. Dokud to nedostanou, nikdo v kraji nic nevyrobí.
+1. Potrestat mlynáře
+2. Nechat ho, mele dobře
+3. Postavit obecní váhu *(jen někdy)*
 
-1. Dát cechům jejich práva
-2. Rozehnat stávku vojáky
-3. Vyjednat kompromis *(riskantní volba)*
+### 10. Nejlepší žák  `t_skola_zak`
 
-### 8. Velká voda  `e_povoden`
+> Opat z klášterní školy [ve městě] přivádí chlapce v obnošené kutně. Syn uhlíře, ale čte latinsky, počítá rychleji než písaři a pamatuje si každé slovo. Opat se ptá, co s ním.
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+1. Vzít ho do kanceláře
+2. Poslat ho studovat do ciziny *(jen někdy)*
+3. Ať zůstane u mnichů
 
-> Jarní tání zvedlo Brodnici z koryta. Kraj [province.name] je pod vodou, mosty odneslo a lidé sedí na střechách s tím, co stihli zachránit.
+### 11. Svěcení katedrály  `t_sveceni`
 
-1. Poslat vojsko na pomoc a dát lidem střechu
-2. Postavit hráze, ať se to neopakuje
-3. Ať si kraj poradí sám
+> Poslední kámen je osazen. Katedrála [ve městě] se tyčí nad krajinou a biskup čeká, jak velkolepé má být svěcení. Přijedou hosté z ciziny i z nejzapadlejších vsí.
 
-### 9. Stříbrná horečka  `e_horecka`
+1. Velkolepé svěcení *(jen někdy)*
+2. Skromná mše
 
-*Panovník · vynucená (spouští ji doba nebo kariéra)*
+### 12. Podzimní jarmark  `t_jarmark`
 
-> Ve Stříbrné Kotlině se našlo stříbro v potocích. Ze všech krajů se tam hrnou lidé s rýči a pánvemi, pole zůstávají neoraná a ve Stříbrníku se za noc postaví víc krčem než za rok kostelů.
+> Nové tržiště [ve městě] je plné. Kupci z celé země rozkládají zboží, kejklíři polykají oheň a rychtář se ptá, kolik má letos vybírat tržného.
 
-1. Vyhlásit stříbro majetkem koruny
-2. Vybírat poplatek z každé pánve
-3. Zakázat to a poslat lidi zpět na pole
+1. Vybrat plné tržné
+2. Odpustit tržné, ať se sjedou kupci
 
-### 10. Věřitelé u brány  `e_veritele`
+### 13. Roj na lípě  `t_s_roj` *(Sedlák)*
 
-*Panovník, Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+> Z včelína vyrojily včely a usadily se vysoko v koruně lípy na návsi. Sousedé už mají připravené koše — kdo roj sundá, toho je.
 
-> Posel [loan.name] přijel s listinou a s ozbrojenou družinou. Dluh narostl na [loan.sum] a věřitelé už nechtějí sliby. Buď peníze, nebo zástava — a zástavou bývá půda.
+1. Vylézt pro roj *(riskantní volba)*
+2. Nechat ho letět
 
-1. Splatit, co se dá, a zbytek odpustit za ústupky
-2. Vyjednat odklad *(riskantní volba)*
-3. Vyhnat věřitele a dluh neuznat
+### 14. Nemoc v chlévě  `t_s_dobytek` *(Sedlák)*
 
-### 11. Městská práva  `e_mestska_prava`
+> Kráva v chlévě nežere a stojí se svěšenou hlavou. Jestli je to mor dobytka, do týdne bude chlév prázdný.
 
-*Panovník, Šlechtic*
+1. Zabít nemocný kus
+2. Zavolat kováře, který léčí dobytek *(jen někdy)*
+3. Počkat, ono to přejde *(riskantní volba)*
 
-> Konšelé z největšího města v kraji [province.name] přišli s měšcem a s prosbou: chtějí městská práva, vlastní soud, trh a hradby. Za to nabízejí stříbro hned a poslušnost navždy.
+### 15. Závist sousedů  `t_s_zavist` *(Sedlák)*
 
-1. Udělit městská práva
-2. Udělit je, ale za dvojnásobek *(riskantní volba)*
-3. Odmítnout, měšťané by brzy chtěli víc
+> Grunt se rozrůstá a ve vsi se o tom mluví. U studny je slyšet, že si hospodář myslí, že je víc než ostatní. A že by stačila jedna jiskra.
 
-### 12. Mistr stavitel  `e_stavitel`
+1. Uspořádat hody pro celou ves
+2. Nevšímat si řečí *(riskantní volba)*
+3. Postěžovat si rychtáři
 
-*Panovník, Šlechtic*
+### 16. Pán si všiml  `t_s_pan_podil` *(Sedlák)*
 
-> Ke dvoru dorazil mistr stavitel Kryštof z Jižní říše, který stavěl mosty přes moře a věže do mraků. Za poloviční cenu nabízí postavit, co pán bude chtít. Jen musí začít hned.
+> [Pán] [jméno pána] projížděl kolem gruntu a zastavil koně. Nové stavby si prohlížel dlouho. Druhý den přišel drábův vzkaz: poddaný, který tolik staví, může i víc odvádět.
 
-1. Postavit nové tržiště
-2. Postavit kamennou cestu
-3. Postavit hradby
-4. Poslat ho dál
+1. Dát pánovi, co chce *(jen někdy)*
+2. Odmítnout — co jsem postavil, je moje
+3. Tvrdit, že stavby jsou staré *(riskantní volba)*
 
-### 13. Výběrčí, kteří kradou  `e_vybercich`
+## Zranění vládce
 
-*Panovník, Šlechtic*
+Přijdou, jen když je vládce zraněný (`js/events_injury.js`). Zranění samotná vznikají v soubojích, při honu, v turnaji, v bitvě v první linii, při atentátu a obecně s pravděpodobností 30 % po každém neúspěšném hodu na sílu.
 
-> [chancellor.Title] [chancellor.name] položil na stůl dvě knihy. V jedné je, kolik daní vybrali výběrčí, ve druhé, kolik jich došlo do pokladny. Čísla se neshodují ani zdaleka.
+### 1. Rána, která se nehojí  `z_ranhojic`
 
-1. Dát účty prověřit a zloděje najít *(riskantní volba)*
-2. Pověsit jednoho pro výstrahu ostatním
-3. Nechat to být, každý výběrčí trochu krade
+> Obvazy se každé ráno mění a každé ráno jsou krvavější. [Zranění] pálí a v noci přichází horečka. U dveří čekají dva: učený lékař s kufříkem nástrojů a stará bylinkářka z lesa.
 
-### 14. Podíl v kupecké společnosti  `e_kupecka_spolecnost`
+1. Zaplatit učeného lékaře *(jen někdy)*
+2. Poslat pro ranhojiče z Brodu *(jen někdy)*
+3. Svěřit se bylinkářce *(riskantní volba)*
+4. Modlit se a vydržet *(riskantní volba)*
 
-*Panovník, Šlechtic*
+### 2. Řemeslník s nabídkou  `z_nahrada`
 
-> Kupci z Ústí zakládají společnost, která chce posílat lodě až za Jižní říši pro koření a hedvábí. Hledají společníky s vlastním zlatem. Kdo vloží, může zbohatnout — nebo přijít o všechno, co leží na dně moře.
+> [Řezbář] se uklonil a rozbalil plátno. Slyšel prý, jak [vládce] přišel o [nohu], a přináší [dřevěnou nohu], změřenou na míru. Nebude to jako dřív, ale bude to lepší než teď.
 
-1. Vložit 15 zlatých *(riskantní volba)*
-2. Vložit málo, jen pro jistotu *(riskantní volba)*
-3. Zlato patří do truhly, ne na moře
+1. Nechat si ji udělat *(jen někdy)*
+2. Zaplatit, kolik dům dá *(jen někdy)*
+3. Odmítnout a naučit se žít bez ní
 
-### 15. Penězokaz  `e_padelatel`
+### 3. Smích za zády  `z_posmech`
 
-*Panovník, Šlechtic*
+> Na hostině si šašek přivázal ke koleni násadu od koštěte, přes oko pásku a začal se potácet mezi stoly. Hosté se dusí smíchem — a pak jeden po druhém zmlknou a dívají se k čelu stolu, kde sedí [vládce].
 
-> Stráže chytily muže, který v klášterním sklepě razil groše z olova potaženého stříbrem. Jsou tak dobré, že je nepoznal ani [chancellor.title]. Muž se třese a nabízí své umění.
+1. Dát ho zbičovat
+2. Smát se s nimi *(riskantní volba)*
+3. Přejít to mlčením
 
-1. Popravit ho podle zákona
-2. Najmout ho do vlastní mincovny
-3. Vzít výkupné a nechat ho utéct
+## Ambice
 
-### 16. Neúroda  `s_e_neuroda`
+### 1. Čeho chceš dosáhnout  `ambice`
 
-*Sedlák · vynucená (spouští ji doba nebo kariéra)*
+> Je čas se zastavit a rozhodnout, kam dál. Dny plynou jeden za druhým a kdo nemá cíl, toho nesou. [vládce] ví, že na všechno síly nestačí — a že lidé si pamatují ty, kdo něco slíbili a dokázali.
 
-> Klasy na polích kolem vsi [village] jsou prázdné. Kupci v Brodu chtějí za měřici obilí tolik, co dřív za tři, a [lord.title] [lord.name] přesto čeká na svou dávku.
+Nabídne tři ze 19 cílů podle scénáře (`js/ambitions.js`) a volbu „Žít ze dne na den a nic nesvazovat slibem“. Nezabírá období: po ní hned přijde běžná událost.
 
-1. Podělit se se sousedy o to, co máme
-2. Prodat zrno kupcům, dokud je drahé
-3. Poprosit pána o úlevu z dávek *(riskantní volba)*
-4. Utáhnout opasky a vydržet
+## Válečná tažení
 
-### 17. Sucho na gruntu  `s_e_sucho`
+Přijdou jen během tažení, které hráč vypraví na mapě (záložka Válka, `js/war.js`): jedna událost za každé období v poli, na konci triumf nebo porážka.
 
-*Sedlák · vynucená (spouští ji doba nebo kariéra)*
+### 1. Bitva v poli  `w_bitva`
 
-> Studna na dvoře vydává jen bahno a potok za stodolou se proměnil v kamenitou cestu. Dobytek bučí, žito žloutne. Bez vody nebude na podzim co sklízet.
+> Za úsvitu stojí na protějším návrší [nepřítel]. [velitel] objíždí řady a [počet] mužů čeká na rozkaz. Jedna bitva může rozhodnout celé tažení — nebo ho ukončit.
 
-1. Vykopat novou studnu
-2. Nosit vodu z řeky každý den
-3. Pomodlit se a čekat na déšť
+1. Udeřit čelně *(riskantní volba)*
+2. Obejít je lesem a vpadnout do boku *(riskantní volba)*
+3. Opevnit tábor a čekat, až zaútočí oni
 
-### 18. Dobytek padá  `s_e_mor_dobytka`
+### 2. Pod hradbami  `w_obleh`
 
-*Sedlák · vynucená (spouští ji doba nebo kariéra)*
+> Poslední pevnost [v cíli tažení] stojí. Za hradbami se drží [nepřítel] a podle zběhů jim dochází voda. Tesaři se ptají, jestli mají stavět žebříky, nebo kopat.
 
-> Sousedovi padly dvě krávy, kovářovi kůň. Na pastvině za vsí leží mršiny a pastýři říkají, že nemoc chodí od stáda ke stádu jako mlha.
+1. Vzít hradby útokem *(riskantní volba)*
+2. Vyhladovět je
+3. Podkopat hradby *(riskantní volba)*
 
-1. Zavřít vlastní dobytek do chléva a nikoho k němu nepouštět *(riskantní volba)*
-2. Prodat dobytek dřív, než onemocní
-3. Zavolat bylinkářku *(riskantní volba)*
+### 3. Úplavice v táboře  `w_nemoc`
 
-### 19. Groše, co se ohýbají  `s_e_mince`
+> V táboře se šíří úplavice. Ráno nevstalo dvacet mužů, večer jich bylo čtyřicet. Kdo ještě stojí, dívá se směrem k domovu.
 
-*Sedlák · vynucená (spouští ji doba nebo kariéra)*
+1. Spálit nakažené stany
+2. Poslat nemocné domů
+3. Nechat ranhojiče pracovat *(riskantní volba)*
 
-> Kupec, který koupil tvé zrno, zaplatil groši, které se ohýbají v prstech. Krčmář je bere jen za polovic a [lord.title] [lord.name] chce dávku jen v dobré minci.
+### 4. Dezertéři  `w_dezerce`
 
-1. Prodávat jen za zboží, ne za peníze
-2. Udat kupce rychtáři
-3. Utratit lehké groše rychle, než ztratí cenu
+> Stráže chytily šest mužů, kteří v noci utíkali z tábora. Prý mají doma hladové děti a pole bez rukou. Celé vojsko čeká, co s nimi bude.
 
-### 20. Velká voda  `s_e_povoden`
+1. Pověsit je před nastoupeným vojskem
+2. Přidat vojsku žold *(jen někdy)*
+3. Nechat je jít
 
-*Sedlák · vynucená (spouští ji doba nebo kariéra)*
+### 5. Posel s bílou korouhví  `w_mir`
 
-> Brodnice se vylila z břehů. Voda stojí na polích, v chlévě je po kolena a sousedé na druhém konci vsi volají o pomoc ze střech.
+> Z nepřátelského tábora přijel posel s bílou korouhví. Nepřítel nabízí výkupné a mír dřív, než tažení dojde do konce. Muži by šli rádi domů, ale vítězství je na dosah.
 
-1. Nejdřív zachránit sousedy
-2. Zachránit dobytek a zásoby
-3. Kopat strouhy a svést vodu z polí
+1. Přijmout výkupné a mír
+2. Bojovat dál
+3. Žádat dvojnásobek *(riskantní volba)*
 
-## Kariéra šlechtice, korouhve a vojevůdci
+### 6. Hladové vojsko  `w_zasoby`
 
-Rozcestí rodu (meč koruny / pán země / koruna), linie maršálka a magnáta, výběr korouhve kraje a vojevůdci (i pro krále).
+> Vozy se zásobami nedorazily a vojáci jedí řemení. Kolem tábora jsou vsi s plnými stodolami — a kus cesty za zády domov.
 
-### 1. Kudy povede rod  `n_rozcesti`
+1. Plenit okolní vsi
+2. Poslat vozy ze sýpek *(jen někdy)*
+3. Stáhnout vojsko domů
 
-*Šlechtic*
+### 7. Hrdina z řad pěšáků  `w_hrdina`
 
-> Večer u krbu, víno, které nikdo nepije. [spouse.name] se dívá do ohně a ptá se na to, na co se [jméno] ptá sám sebe: rod [rod] má tvrz, jméno a pár let klidu. Ale co dál? Meč krále, půda, nebo koruna sama?
+> Mladý pěšák sám zastavil nepřátelský výpad a vynesl z boje raněného praporečníka. Celé vojsko o něm mluví. Možná je to právě to, co muži potřebují.
 
-1. Nabídnout králi svůj meč
-2. Hromadit půdu, až bude rod nejmocnější v zemi
-3. Hledět výš, ke koruně
-4. Ještě se nerozhodovat
+1. Pasovat ho na rytíře před celým vojskem
+2. Dát mu měšec zlata *(jen někdy)*
+3. Poslat ho v čele příštího útoku *(riskantní volba)*
 
-### 2. Trestná výprava  `g_lapkove`
+### 8. Zvěd s mapou  `w_zved`
 
-*Šlechtic*
+> Do tábora přišel muž, který tvrdí, že zná tajnou cestu nepříteli do týlu. Mapu ukáže, ale ne zadarmo. Může to být zlato — nebo past.
 
-> Král [král] posílá [rank.title] s korouhví vyčistit lesy od lapků, kteří přepadají karavany na cestě do Stříbrníku. Lapků je víc, než se říkalo, a znají každou stezku.
+1. Zaplatit mu *(jen někdy)*
+2. Vyslechnout ho na mučidlech *(riskantní volba)*
+3. Poslat ho pryč, může to být past
 
-1. Udeřit na jejich tábor za úsvitu *(riskantní volba)*
-2. Nastražit past s falešnou karavanou *(riskantní volba)*
-3. Nabídnout lapkům milost za službu ve vojsku
+### 9. Vítězné vojsko se vrací  `w_triumf`
 
-### 3. Zemské hejtmanství  `g_zemsky_hejtman`
+> Vojsko se vrací z tažení ([cíl]). Prapory jsou potrhané, ale vlají vysoko, a za vojskem se táhnou vozy s kořistí. Lidé lemují cestu a čekají, co vrchnost udělá.
 
-*Šlechtic*
+1. Uspořádat triumfální průvod *(jen někdy)*
+2. Rozdělit kořist mezi vojáky
+3. Poslat muže hned na pole
 
-> Král [král] si tě předvolal do zbrojnice. „Hejtmanů mám dost. Potřebuji někoho, kdo udrží celý kraj, když tam nebudu.“ Na stole leží listina zemského hejtmana s prázdným místem pro jméno.
+### 10. Po porážce  `w_porazka`
 
-1. Přijmout s poděkováním
-2. Přijmout, ale chtít vlastní vojevůdce *(riskantní volba)*
-3. Odmítnout, rod potřebuje pána doma
+> Z tažení ([cíl]) se vrací jen zbytek vojska. Vdovy stojí u brány a hledají známé tváře. Někdo musí za porážku odpovídat — nebo ji aspoň unést.
 
-### 4. Vzpoura ve Stříbrníku  `g_vzpoura_kraje`
+1. Postarat se o vdovy a sirotky *(jen někdy)*
+2. Najít viníka mezi veliteli
+3. Unést to mlčky
 
-*Šlechtic*
+## Zbojníci
 
-> Havíři ve Stříbrníku se vzbouřili proti královskému mincmistrovi, zavřeli se v dolech a vyhrožují, že je zatopí. Král posílá [rank.title] s rozkazem: mincovna musí razit dál.
+Volby se ⚔ se bojují po kolech (`js/combat.js`).
 
-1. Dobýt doly silou *(riskantní volba)*
-2. Vyjednat s havíři *(riskantní volba)*
-3. Postavit se na stranu havířů proti mincmistrovi
+### 1. Zbojníci na cestě  `z_zbojnici_cesta`
 
-### 5. Maršálská hůl  `g_marsalek`
+> Cesta vede úvozem mezi buky. Najednou padne přes cestu strom a z houští vystoupí pět chlapů se sekerami. Ten největší se usměje: „Mýto, pane. Nebo si vezmeme všechno — i boty.“
 
-*Šlechtic*
+1. Tasit zbraň a bránit se ⚔ *(souboj: Zbojníci)*
+2. Zaplatit mýto *(jen někdy)*
+3. Pokusit se je umluvit *(riskantní volba)*
+4. Utéct do lesa *(riskantní volba)*
 
-> Starý maršálek království zemřel v sedle. Král [král] musí vybrat nového a u dvora se o hůl perou dva: [jméno] z rodu [rod] a mladý pán z rodu Rudých, za kterým stojí kovárny celého Hřebene.
+### 2. Zbojnický hejtman  `z_hejtman` *(Panovník, Šlechtic)*
 
-1. Připomenout králi vítězství, která vybojoval *(riskantní volba)*
-2. Zdiskreditovat soupeře *(riskantní volba)* *(jen za podmínky)*
-3. Ustoupit a zůstat zemským hejtmanem
+> V kraji [kraj] řádí zbojnický hejtman. Vypaluje dvory, věší výběrčí a lidé o něm zpívají písně. Teď poslal vzkaz: ať si to s ním vrchnost rozdá sama, muž proti muži, na mýtině u starého dubu.
 
-### 6. Válka s Východními markami  `g_valka`
+1. Přijmout výzvu ⚔ *(souboj: Zbojnický hejtman)*
+2. Poslat na ně vojsko *(riskantní volba)*
+3. Vypsat odměnu na jeho hlavu *(jen někdy)*
 
-*Šlechtic*
+### 3. Noční přepadení  `z_prepadeni_noc`
 
-> Markrabata z Východních marek překročila hory a vypálila dvě vsi v Kotlině. Král [král] hodil na stůl rukavici: „Maršálku, přiveď mi jejich korouhve.“ Celé království se dívá na rod [rod].
+> Uprostřed noci se rozštěkali psi. Ve dvoře jsou cizí muži s pochodněmi a někdo už páčí vrata od sýpky. Než se kdo vzbudí, bude po všem.
 
-1. Svolat vojsko a táhnout hned
-2. Nejdřív sehnat spojence a zásoby
+1. Popadnout zbraň a vyběhnout ⚔ *(souboj: Zbojníci)*
+2. Zabarikádovat se a čekat
+3. Vzbudit všechny a bránit se společně *(riskantní volba)*
 
-### 7. Tažení: Brod přes Hornici  `g_tazeni_1`
+## Svobodník a významný šlechtic
 
-*Šlechtic*
+Události jen pro dva stupně, které dřív žily z cizí zásoby: **svobodníka** (Sedlák, `statusTier` 2) a **významného šlechtice** (Šlechtic, `statusTier` 4). Soubor `js/events_stages.js`. Ozvěny přicházejí jen v témže stupni.
 
-> Vojsko markrabat drží jediný brod přes horskou řeku pod Stříbrníkem. Za ním leží celé východní údolí. [general.name], [general.trait] vojevůdce, čeká na rozkaz.
+### Svobodník
 
-1. Prorazit brodem čelně *(riskantní volba)*
-2. Obejít je horskou stezkou *(riskantní volba)*
+#### 1. Lidé u studny  `f_celed`
 
-### 8. Tažení: Obležení Kamence  `g_tazeni_2`
+> Na návsi u studny stojí lidé s uzlíky a ptají se po práci: dva bratři z vyhořelé vsi za hvozdem, vdova s dospívajícím synem a starý pasák, který prý rozumí dobytku líp než kdokoli v kraji. Poddaný si čeleď najímat nesmí. [vládce] je ale teď svobodný hospodář/svobodná hospodářka a kdo chce obdělat víc polí, potřebuje víc rukou. Ty ruce chtějí jíst — a dostat zaplaceno.
 
-*Šlechtic*
+1. Najmout je všechny za mzdu *(jen někdy)*
+2. Vzít jen dva bratry *(jen někdy)*
+3. Nabídnout jim místo mzdy stravu a střechu *(riskantní volba)*
+4. Poslat je dál
 
-> Markraběcí pevnost Kamenec stojí na skále a v jejích sklepích je obilí na rok. Vojáci reptají, zima se blíží a z dvora přicházejí dopisy, kdy bude konec.
+#### 2. Farské lány  `f_farska_pole`
 
-1. Vyhladovět je *(riskantní volba)*
-2. Zteč za svítání *(riskantní volba)*
-3. Podplatit velitele posádky *(riskantní volba)* *(jen za podmínky)*
+> Farář z Lipnice drží za kostelem tři lány, které nemá kdo obdělat. Poddanému by je nepronajal — ten patří pánovi i s rukama. Svobodnému člověku ale nabízí nájem na tři roky: zaplatit předem a úrodu si nechat.
 
-### 9. Tažení: Bitva na Vraní pláni  `g_tazeni_3`
+1. Zaplatit nájem předem *(jen někdy)*
+2. Smlouvat o nižší nájem *(riskantní volba)* *(jen někdy)*
+3. Splácet nájem prací čeledi na farském
+4. Nechat lány ležet ladem
 
-*Šlechtic*
+#### 3. Hlas vsi  `f_hlas_vsi`
 
-> Markrabata sebrala všechno, co jim zbylo, a postavila se na Vraní pláni. Je jich víc, mají jízdu a za zády domov. Kdo tady vyhraje, vyhrál válku.
+> Večer se u tvých vrat sešli sousedé s čepicemi v rukou. Pán/Paní [pán] chce letos od každého gruntu o den roboty víc a k tomu nový poplatek za pastvu na panské louce. Poddaný, který by si stěžoval, skončí u drába. Ty už pánovi/paní nepatříš. „Promluv za nás,“ prosí. „Tebe vyslechne.“
 
-1. Postavit se jim čelem *(riskantní volba)*
-2. Předstíraný ústup a léčka v lese *(riskantní volba)*
-3. Nabídnout markrabatům čestný mír
+1. Jít na panský dvůr a mluvit za celou ves *(riskantní volba)*
+2. Domluvit se potichu s purkrabím *(jen někdy)*
+3. Odmítnout, tohle už není tvoje starost
 
-### 10. Konec války  `g_mir`
+#### 4. Mýto na mostě  `f_myto_na_moste`
 
-*Šlechtic*
+> Pán/Paní [pán] ti nezapomněl/nezapomněla, že ses vymanil/vymanila z poddanství. Kdo jednou odejde zpod panské ruky, ukazuje cestu ostatním. Na mostě přes potok, kudy vozíš obilí do mlýna, teď stojí panský pacholek a chce mýto — od tvého vozu, a jen od tvého.
 
-> Posel markrabat přijel do tábora s otevřeným hledím. Válka skončila tak, jak skončila: maršálek [jméno] teď rozhodne, co si koruna odnese domů.
+1. Platit a nedat najevo hněv
+2. Ukázat listinu o svobodě královskému sudímu v Brodné *(riskantní volba)*
+3. Zanést na panský dvůr dar a připomenout staré služby *(jen někdy)*
+4. Vozit obilí oklikou přes brod
 
-1. Přijmout jejich kapitulaci a korouhve *(jen za podmínky)*
-2. Uzavřít mír a vyměnit zajatce *(jen za podmínky)*
-3. Přijmout potupný mír *(jen za podmínky)*
+#### 5. S kupeckou karavanou  `f_karavana`
 
-### 11. Král se bojí svého meče  `g_kralova_zarlivost`
+> Kupec z Brodné skládá karavanu na jarmark do Brodu a hledá společníky, kteří přiloží vůz a ruku k ochraně. Poddaný nesmí opustit panství bez dovolení, svobodný může jet, kam chce. Na jarmarku se za obilí platí stříbrem a za stříbro se tam dá koupit, co doma nikdo nemá — třeba levné obilí z jižních sýpek.
 
-*Šlechtic*
+1. Naložit obilí a jet s karavanou *(riskantní volba)* *(jen někdy)*
+2. Koupit na jarmarku obilí na zimu *(jen někdy)*
+3. Poslat s karavanou dva čeledíny jako stráž *(riskantní volba)*
+4. Zůstat doma
 
-> Na hostině připili vojáci [jméno] dřív než králi. Král [král] se usmál a pak dlouho mlčel. Druhý den přišel list: „Vojsko je koruny, ne tvoje.“
+#### 6. Klepání na okenici  `f_uprchly_syn`
 
-1. Vrátit část velení a přísahat věrnost
-2. Ujistit krále slovy a nic nevracet *(riskantní volba)*
-3. Pochopit, že vojsko je opravdu tvoje
+> Uprostřed noci zaklepal na okenici soused Matěj, poddaný jako kdysi ty. Jeho syn utekl z panské stáje, kde ho dráb zbil do krve, a teď ho hledají pacholci. „U svobodného hledat nebudou,“ šeptá Matěj. „Schovej ho, než přejde nejhorší.“ Za ukrývání uprchlého poddaného se ale platí, i když jsi svobodný/svobodná.
 
-### 12. Rod na mizině  `m_zadluzeny_rod`
+1. Schovat ho na seníku a dát mu práci *(riskantní volba)*
+2. Dát mu groše a poslat ho v noci do města *(jen někdy)*
+3. Odmítnout, tohle není tvůj boj
+4. Dát vědět pánovým pacholkům
 
-*Šlechtic*
+#### 7. Kmotrovství  `f_kmotrovstvi`
 
-> [house.HeadTitle] [house.head] z rodu [house.name] přijel potají, bez družiny. Rod je zadlužený u Bílé Brány až po komín a věřitelé chtějí půdu. „Raději ji prodám vám než bankéřům,“ říká a dívá se do země.
+> [krčmář], krčmář od návsi, dnes ráno zaklepal/zaklepala na tvé dveře v nedělních šatech. V rodině se narodilo dítě. Za kmotra se obvykle zve rychtář nebo mlynář — kdo stojí výš, ten dítěti otevře dveře do světa. Tentokrát ale prosí tebe: svobodný grunt mezi kmotry je pro dítě z krčmy víc, než kdy doufali.
 
-1. Koupit jejich panství *(jen za podmínky)*
-2. Smlouvat o cenu *(riskantní volba)*
-3. Půjčit jim, ať jsou zavázaní
-4. Odmítnout a počkat, až padnou sami
+1. Přijmout a dát štědrý křestní dar *(jen někdy)*
+2. Přijmout skromně, jak se mezi sousedy sluší
+3. Zdvořile odmítnout
 
-### 13. Dědička s věnem  `m_vena`
+#### 8. Dříví z obecního lesa  `f_obecni_les`
 
-*Šlechtic*
+> Svobodní hospodáři odjakživa berou dříví z obecního lesa nad vsí. Nový panský hajný ale tvrdí, že les patří pánovi/paní a že svobodní mají práva jen do té doby, dokud jim je pán/paní [pán] nechá. Tvůj vůz s dřívím zabavil u cesty a sekeru si odnesl na panský dvůr. Zima je za dveřmi.
 
-> Rod [house.name] nemá syna. Jediná dědička [house.short] přinese manželovi celé panství [house.seat]. [house.HeadTitle] [house.head] posílá dohazovačku: kdyby [dědic] stál o sňatek, věno by šlo s ním.
+1. Předložit listinu o svobodě i se starými právy *(riskantní volba)*
+2. Zaplatit lesné a mít pokoj *(jen někdy)*
+3. Jet do lesa s čeledí a sekerami *(riskantní volba)*
+4. Ustoupit a topit, čím se dá
 
-1. Uzavřít sňatek a převzít věno
-2. Vyjednat sňatek, ale půdu nechat jim
-3. Odmítnout, [dědic] si vybere sám
+#### 9. Návrat z města  `f_ozvena_uprchlik` *(ozvěna)*
 
-### 14. Soukromá válka  `m_soukroma_valka`
+> Na zápraží stojí urostlý chlap v kabátci z dobrého sukna. Trvá chvíli, než v něm poznáš syna souseda Matěje, který tenkrát utekl z panské stáje. V Brodné se vyučil formanem, má vlastní vůz a s sebou dva kamarády, kteří hledají práci. „Dlužím ti víc než groše,“ říká.
 
-*Šlechtic*
+1. Vzít jeho kamarády na grunt
+2. Přijmout splátku v groších
+3. Domluvit se, že bude vozit tvé obilí do města *(riskantní volba)*
 
-> Rod [house.name] je slabý a nenávidí rod [rod]. Jejich lidé pálí stohy na hranici a [house.headTitle] [house.head] se směje králově zákazu válek mezi rody. Je to výzva — a příležitost.
+#### 10. Kmotrovská povinnost  `f_ozvena_kmotr` *(ozvěna)*
 
-1. Táhnout na jejich panství *(riskantní volba)*
-2. Žalovat je u krále *(riskantní volba)*
-3. Opevnit hranici a čekat
+> Krčmu od návsi v noci zachvátil požár. [krčmář] zachránil/zachránila děti a holé životy, sklep a výčep lehly popelem. Podle starého zvyku má kmotr pomoci, když rodina kmotřence padne na dno — a celá ves se teď dívá k tvému gruntu.
 
-### 15. Králův dar  `m_kralovske_leno`
+1. Vzít dvě starší děti na grunt do služby
+2. Dát peníze na nový krov *(jen někdy)*
+3. Poslat pytel mouky a víc nic
 
-*Šlechtic*
+### Významný šlechtic
 
-> Král [král] je nespokojen s rodem [house.name], který neplatí berni a neposílá muže. Na radě nahlas uvažuje, komu by jejich panství svěřil. Všechny oči se obrátí k [jméno].
+#### 1. Místo v korunní radě  `v_korunni_rada`
 
-1. Přijmout léno s pokorou
-2. Přimluvit se za ně a získat jejich vděk
+> Král/Královna [panovník] svolává korunní radu a mezi starými jmény, která u stolu sedí odjakživa, je poprvé i rod [rod]. Místo v radě znamená slyšet o válce dřív než ostatní a mít slovo při každém úřadu a každé berni — a nést vinu za každé špatné rozhodnutí, které se v radě udělá. Páni ostatních rodů ti už teď uhýbají pohledem.
 
-### 16. Osadníci ze severu  `m_osadnici`
+1. Zasednout a stát vždy za korunou
+2. Zasednout a tiše si skládat vlastní stranu
+3. Odmítnout s díky, panství potřebuje své pány doma
 
-*Šlechtic*
+#### 2. Dohazovači na tvrzi  `v_snatkovy_trh`
 
-> Ze Severních pustin přišly stovky lidí s vozy, dobytkem a sekerami. Hledají půdu, kde by mohli klučit les a stavět vsi. Za deset let svobody od roboty slibují, že pak budou platit jako všichni.
+> Od doby, kdy rod [rod] patří mezi velmože, se na tvrz sjíždějí dohazovači. [dědic] je teď partie, o kterou stojí i staré rody, a nejvíc nabízí pán/paní [hlava rodu] z rodu [rod]: věno, spojenectví a místo u stolu, kde se rozhoduje o zemi. Jiní by na takovou nabídku čekali celý život.
 
-1. Usadit je na svém panství
-2. Najmout muže do vojska
-3. Poslat je dál
+1. Přijmout nabídku a zpečetit spojenectví
+2. Nechat rody přebíjet a vzít nejvyšší věno *(riskantní volba)*
+3. Dědic počká na lepší partii
 
-### 17. Rody se spojily  `m_zarlivost_rodu`
+#### 3. Rytíři u brány  `v_rytiri_u_brany`
 
-*Šlechtic*
+> Na nádvoří tvrze klečí pět rytířů bez pána: synové zchudlých zemanů, vysloužilci z královských válek a jeden dokonce v rezavé zbroji po dědovi. Chtějí složit lenní slib rodu [rod] — meč a věrnost za kus půdy a místo u stolu. Velmož, který má vlastní muže, má váhu. Král/Královna [panovník] ale nerad/nerada vidí velmože, kteří mají víc mečů, než potřebují.
 
-> Velké rody se sjely na hostinu, na kterou rod [rod] pozván nebyl. Ráno odjížděli s listinou, pod kterou je pět pečetí. Chtějí od krále, aby rod [rod] vrátil, co si vzal.
+1. Přijmout všech pět a dát jim léna *(jen někdy)*
+2. Vyzkoušet je na kolbišti a vzít jen nejlepší *(riskantní volba)*
+3. Poslat je ke dvoru, koruna potřebuje muže víc *(jen někdy)*
+4. Odmítnout
 
-1. Rozbít jejich spolek úplatky *(riskantní volba)* *(jen za podmínky)*
-2. Postavit se jim s vojskem za zády *(riskantní volba)*
-3. Vrátit jedno panství a koupit si klid
+#### 4. Opovědný list  `v_opovedny_list`
 
-### 18. Koalice rodů  `m_koalice`
+> Posel rodu [rod] přibil na bránu tvrze opovědný list. Pán/Paní [hlava rodu] v něm rodu [rod] vypovídá mír: od příštího úplňku budou jeho/její muži pálit, brát a zajímat, dokud nedostane zpět, co mu/jí podle něj/ní patří. Mezi drobnou šlechtou by to byla rvačka o louku. Mezi velmoži je to válka, kterou bude sledovat celá země.
 
-*Šlechtic · vynucená (spouští ji doba nebo kariéra)*
+1. Vyrazit proti nim dřív, než vyjedou *(riskantní volba)*
+2. Povolat spojence pod korouhve *(jen někdy)*
+3. Předložit spor koruně *(riskantní volba)* *(jen někdy)*
+4. Nabídnout smír a odškodné *(jen někdy)*
 
-> Stalo se, čeho se rod [rod] bál. Velké rody zapomněly na staré spory a táhnou spolu: korouhve z hor, z blat i z vinic stojí na hranici tvých panství. Posel nese jediný požadavek — vrať, co sis vzal, nebo o to přijdeš i se jménem.
+#### 5. Turnaj pod tvrzí  `v_turnaj`
 
-1. Postavit se koalici v poli *(riskantní volba)*
-2. Rozbít koalici zlatem a sliby *(riskantní volba)* *(jen za podmínky)*
-3. Svolat spojence pod korouhví *(riskantní volba)* *(jen za podmínky)*
-4. Prosit krále o ochranu *(jen za podmínky)*
-5. Vrátit poslední panství a uzavřít mír
+> Velmož, který pořádá turnaj, ukazuje celé zemi, že si to může dovolit. Pod tvrzí rodu [rod] by se sjeli rytíři ze všech tří velkých rodů, z královského dvora i ze ciziny, a s nimi kupci, kejklíři a půlka pobřeží. Zbývá rozhodnout, kolik to bude stát — a jestli se na kolbišti ukáže i pán/paní domu.
 
-### 19. Korouhve krajů  `k_korouhve`
+1. Uspořádat okázalý turnaj pro celou šlechtu *(jen někdy)*
+2. Vjet do klání osobně ⚔ *(souboj: Rytíř v plné zbroji)* *(jen někdy)*
+3. Skromný turnaj jen pro vlastní rytíře
+4. Odmítnout, peníze patří do hradeb
 
-*Šlechtic · vynucená (spouští ji doba nebo kariéra) · výběr korouhví*
+#### 6. Zkouška věrnosti  `v_zkouska_vernosti`
 
-> Rod [rod] vystoupal tak vysoko, že ho už nikdo nepřehlíží. Na nádvoří čekají poslové všech velkých rodů i koruny, každý s korouhví svého kraje. Kdo se postaví vedle tebe, bude tvým spojencem — a jeho nepřítel tvým nepřítelem. Vyber korouhev.
+> Královský posel přivezl list s pečetí, kterou nikdo nesmí odmítnout. Král/Královna [panovník] obviňuje rod [rod] ze zrady a přikazuje: pán/paní [hlava rodu] má být zajat/zajata a do měsíce dopraven/dopravena v okovech do Vlčího Údělu — a to právě rodem [rod], protože ho/ji zná nejlíp. U dvora se šeptá, že důkazy nejsou žádné. Že jde o zkoušku, kdo poslechne.
 
-- *(výběr jedné z osmi korouhví: koruna a sedm velkých rodů)*
-1. Zatím se k nikomu nepřidat
+1. Poslechnout rozkaz
+2. Varovat je tajně a zajmout jen prázdné sídlo *(riskantní volba)*
+3. Postavit se za obviněné před korunou *(riskantní volba)*
+4. Odmítnout rozkaz
 
-### 20. Spojenec volá  `k_spojenec_zada`
+#### 7. Galéra s purpurovými plachtami  `v_jizni_vyslanec`
 
-*Šlechtic*
+> Do přístavu pod tvrzí připlula galéra s purpurovými plachtami. Vyslanec, kterého posílá [císař] z Jižní říše, vystoupil na břeh s dary — hedvábím, kořením a skříňkou, ve které cinká zlato. Prý jen zdraví velmože, o kterém se mluví až za mořem. Mezi řečí se ale vyptává na královské loďstvo, na zdraví krále/královny a na to, kdo by po něm/ní mohl vládnout.
 
-> [pact.headTitle] [pact.head] z rodu [pact.name] posílá posla s krví na plášti. [rival.short] táhnou na [pact.land] a spojenec připomíná přísahu pod korouhvemi.
+1. Přijmout dary a mluvit jen o počasí *(riskantní volba)*
+2. Prodat mu, co chce vědět
+3. Doprovodit vyslance ke dvoru
 
-1. Poslat vojsko na pomoc *(riskantní volba)*
-2. Poslat zlato místo mužů
-3. Vymluvit se
+#### 8. Biskupova přízeň  `v_biskupova_prizen`
 
-### 21. Dar pod korouhví  `k_dar_spojence`
+> Biskup z Vlčího Údělu staví nový chór katedrály a hledá velmože, kteří by se jím chtěli proslavit. Kdo dá na stavbu, tomu kapitula vyhradí místo v kryptě a kazatelé jeho jméno na kazatelnách. Biskup má navíc ucho krále/královny i prostého lidu — a hlas při každé korunovaci.
 
-*Šlechtic*
+1. Zaplatit kapli s erbem rodu *(jen někdy)*
+2. Prosadit vlastního kaplana do kapituly *(riskantní volba)*
+3. Podpořit biskupa ve sporu s korunou o desátky *(jen někdy)*
+4. Poslat skromný dar
 
-> Z kraje [pact.land] přijel vůz s dary od rodu [pact.name]. [pact.headTitle] [pact.head] vzkazuje, že přátelství se má zalévat jako vinice.
+#### 9. Hlasování v radě  `v_ozvena_rada` *(ozvěna)*
 
-1. Přijmout dar a uspořádat hostinu
-2. Požádat místo darů o vojevůdce
+> Korunní rada se přela do noci. Král/Královna [panovník] chce novou válečnou berni ze všech panství a ostatní velmoži už dali najevo, že jsou proti. Hlasy jsou vyrovnané a všichni se dívají na rod [rod]. Jedno slovo rozhodne, kdo bude zítra platit — a koho bude koruna příště poslouchat.
 
-### 22. Nepřítel tvého spojence  `k_rival_utoci`
+1. Hlasovat s korunou
+2. Hlasovat s velmoži proti berni
+3. Navrhnout berni jen z královských měst *(riskantní volba)*
 
-*Šlechtic*
+#### 10. Rytíř z tvé korouhve  `v_ozvena_rytir` *(ozvěna)*
 
-> Rod [house.name] nezapomněl, pod čí korouhev se rod [rod] postavil. Jejich jízda přepadla tvé vsi, odehnala dobytek a zapálila mlýn.
+> Rytíř Bořek, jeden z těch, kdo ti kdysi složili lenní slib na nádvoří, se v krčmě pohádal s mužem jiného rodu a zabil ho. Rodina zabitého žádá jeho hlavu. Ostatní vazalové mlčí a čekají, jestli velmož ochrání svého člověka — a celý dvůr čeká s nimi.
 
-1. Pronásledovat je *(riskantní volba)*
-2. Zavolat spojence na pomoc
-3. Nabídnout náhradu a smír
+1. Vydat ho spravedlnosti
+2. Ochránit ho, kdo přísahal rodu, toho rod nevydá
+3. Zaplatit rodině zabitého pokrevní pokutu *(jen někdy)*
 
-### 23. Pod jinou korouhví?  `k_nova_korouhev`
+#### 11. Smírčí hostina  `v_ozvena_svar` *(ozvěna)*
 
-*Šlechtic*
+> Rod [rod] nezapomněl na noc, kdy jeho tábor hořel. Pán/Paní [hlava rodu] teď posílá vzkaz: válčit už nebude, zve na smírčí hostinu. A každý u dvora ví, jak takové hostiny mezi velmoži končívají.
 
-> Je to už šest let, co rod [rod] vztyčil korouhev vedle korouhve [pact.short]. Časy se změnily a poslové jiných rodů se ptají, jestli je přísaha pořád svatá.
+1. Přijet s početnou družinou *(riskantní volba)*
+2. Poslat místo sebe dar a omluvu *(jen někdy)*
+3. Odmítnout pozvání
 
-1. Zůstat věrný spojenectví
-2. Spojenectví rozvázat a vybrat jinou korouhev
+#### 12. Lodě u Šedých skal  `v_ozvena_vyslanec` *(ozvěna)*
 
-### 24. Dva vojevůdci, jeden stan  `v_spor_generalu`
+> Královské loďstvo narazilo u Šedých skal na jižní galéry, které věděly, kudy a kdy poplují. Tři lodě šly ke dnu. Ve Vlčím Údělu se hledá, kdo s vyslancem z jihu mluvil — a stopa vede do přístavu pod tvou tvrzí.
 
-*Panovník, Šlechtic*
+1. Svést vinu jinam listinou z truhly *(jen někdy)*
+2. Podplatit královského vyšetřovatele *(jen někdy)*
+3. Zapírat před radou *(riskantní volba)*
 
-> [general.name] a druhý z vojevůdců se v táboře pohádali tak, že tasili. Jde o to, kdo povede předvoj — a o ženu z Ústí, o které nikdo nemluví nahlas. Vojáci uzavírají sázky.
+## Velké rody a vazalové
 
-1. Podpořit vrchního velitele
-2. Potrestat oba stejně
-3. Uspořádat turnaj a nechat je to vybojovat
+Události ze souboru `js/events_houses.js` o rodech mezi sebou, o pěti novějších rodech (Jelenové z Doubravy, páni z Kamenného Kříže, Říční páni z Přívozu, Jezdci z Pustého Pole, páni z Právova) a o vztahu koruny k vazalům. Události o dvou rodech (`h_spor_o_hranici`, `h_svatba_rodu`, `h_rodova_valka`, `h_v_rody_pred_korunou`) vybírají dvojici podle vztahu mezi rody (`house.rel`). Za titulkem je scénář, v němž událost přichází.
 
-### 25. Slavný kondotiér  `v_slavny_kondotier`
+### 1. Spor o hraniční potok  `h_spor_o_hranici` *(Šlechtic)*
 
-*Panovník, Šlechtic*
+> Rod [rod] a rod [druhý rod] se přou o hraniční potok a o louky na jeho březích. Včera se tam střetly dvě družiny, dnes už padly první rány a oba rody posílají posly k tobě. Pán/Paní [hlava rodu] žádá, abys potvrdil jeho právo. Pán/Paní [hlava druhého rodu] žádá úplně totéž.
 
-> Do síně vstoupil muž v plátové zbroji z Jižní říše. Vyhrál dvanáct bitev ve třech zemích a teď hledá nového pána. Jeho cena je vysoká a jeho věrnost — jak se říká — trvá, dokud teče zlato.
+1. Svolat oba rody k jednomu stolu *(riskantní volba)*
+2. Podpořit rod [rod]
+3. Podpořit rod [druhý rod]
+4. Dolít oleje do ohně a dívat se z povzdálí *(riskantní volba)*
 
-1. Najmout ho za každou cenu
-2. Nechat ho vycvičit důstojníky
-3. Poslat ho pryč
+### 2. Svatba dvou rodů  `h_svatba_rodu` *(Šlechtic + Panovník)*
 
-### 26. Žold  `v_zold`
+> Rod [rod] a rod [druhý rod] se po letech smluv a výhrůžek chystají k sňatku. Nevěsta už má věno, ženich koně, hostina je objednaná na tři dny a pozvání dorazilo i k tobě. Všichni vědí, že tahle svatba není jen o lásce: z obou rodů bude jedna strana a kdo u ní nebude stát, bude proti ní.
 
-*Panovník, Šlechtic*
+1. Přijet s dary a požehnat svatbě *(jen někdy)*
+2. Poslat jen posla s pozdravem
+3. Využít svatby k vlastním jednáním *(riskantní volba)*
 
-> Vojáci stojí na nádvoří a mlčí. [general.name] přišel s tím, na co se nikdo nechce ptát: žold se nevyplácel dvě období. Když nebude zlato, nebude ani vojsko.
+### 3. Krev na hranici rodů  `h_rodova_valka` *(Šlechtic + Panovník)*
 
-1. Zaplatit, co se dá
-2. Dovolit vojákům plenit u nepřátel
-3. Propustit část vojska
+> Mezi rodem [rod] a rodem [druhý rod] došlo ke krveprolití. Kdo přežil, tvrdí, že druhá strana začala. Vypálená stodola, zabitý pacholek, ukradený dobytek, a teď už i dva mrtví rytíři. Pán/Paní [hlava rodu] i pán/paní [hlava druhého rodu] žádají o pomoc. Píší zdvořile a každý o jiném viníkovi, jak se to na urozené sluší.
+
+1. Poslat muže na pomoc rodu [rod] *(jen někdy)*
+2. Vyhlásit příměří a postavit na hranici stráže *(jen někdy)*
+3. Nechat je vykrvácet
+
+### 4. Rod se vzbouřil proti králi  `h_rod_proti_koruna` *(Šlechtic)*
+
+> Rod [rod] odmítl poslat berni i muže a zavřel brány svého sídla [sídlo rodu]. [king.Title] [king.name] svolává šlechtu a pozvedá korouhev. Pán/Paní [hlava rodu] posílá posla i k tobě: „Postav se při nás, nebo budeš příště na řadě sám.“ Za zdmi se hlídky střídají každou hodinu, v krčmách se vsází, kdo to vyhraje, a dvůr se dívá na tebe.
+
+1. Přidat se ke vzbouřencům
+2. Postavit se na stranu koruny *(jen někdy)*
+3. Zprostředkovat smír mezi králem a rodem *(riskantní volba)*
+4. Zůstat stranou a prodávat obilí oběma táborům *(jen někdy)*
+
+### 5. Stará hlava rodu  `h_nova_hlava` *(Šlechtic + Panovník)*
+
+> Pán/Paní [hlava rodu] z rodu [rod] je starý a nemocný. Lékaři kroutí hlavami a v sídle [sídlo rodu] se šeptá, kdo ho nahradí: starší syn, který je rozvážný a šetrný, nebo mladší, který se rád hádá a ještě radši bojuje. Oba už rozeslali posly k sousedům. Kdo tuhle chvíli dobře využije, získá rodu přítele nebo nepřítele na celé generace.
+
+1. Poslat poselstvo s dary a účastí *(jen někdy)*
+2. Tajně podpořit rozvážného staršího syna *(riskantní volba)*
+3. Nevměšovat se
+
+### 6. Hájenky v hvozdu  `h_les_hajenky` *(Šlechtic + Panovník)*
+
+> Pán/Paní [hlava rodu] z rodu [rod] posílá posla z Doubravy: v hvozdu je dřevo, které zbaví sýpky hniloby a postaví stodoly pro půl kraje, a rod je ochoten ho prodat. Chce za to dvě věci: právo honu na tvých pozemcích a slib, že tvoji lidé nebudou v jejich lese klást oka na zvěř. Lesníci rodu se na tvé poddané dívají s nedůvěrou, a to oboustranně.
+
+1. Přistoupit na dohodu o dřevě a honu *(jen někdy)*
+2. Pozvat rod na velký hon *(riskantní volba)*
+3. Odmítnout. Les patří tomu, kdo ho kácí
+
+### 7. Opat z Kamenného Kříže  `h_kriz_desatek` *(Šlechtic + Panovník)*
+
+> Opat kláštera na panství rodu [rod] přijel osobně. Kostel prý hnije, odpustky se prodávají špatně a víra v kraji chladne. Žádá, abys podepsal listinu o nových desátcích: každý desátý snop klášteru a každý desátý pytel chudým. Pán/Paní [hlava rodu] z rodu [rod] stojí vedle opata a mlčí tak, jak se mlčí, když se čeká na správnou odpověď.
+
+1. Podepsat a požádat o požehnání
+2. Smlouvat o menším desátku *(riskantní volba)*
+3. Odmítnout. Poddaní už platí dost
+
+### 8. Mýto na řece  `h_ricane_myto` *(Šlechtic + Panovník)*
+
+> Říční páni z Přívozu zvýšili mýto na přívozech i pod věží. Každý vůz, který přejede Brodnici, platí o třetinu víc, kupci nadávají a na trhu v Brodu se prodává hůř. Pán/Paní [hlava rodu] z rodu [rod] tvrdí, že řeku je třeba hlídat, že stráže se musí platit a že mýto nikdy nebylo tak nízké jako teď. U věže vždy najdeš dva lidi: jednoho, který se hádá, a druhého, který platí.
+
+1. Vyjednat dělené mýto *(riskantní volba)*
+2. Zaplatit si výjimku pro vlastní vozy *(jen někdy)*
+3. Postavit vlastní brod níž po proudu *(jen někdy)*
+
+### 9. Koně z Pustého Pole  `h_pustopolci_kone` *(Šlechtic + Panovník)*
+
+> Jezdci z Pustého Pole přihnali k tvým ohradám stádo hřebců, jaké se v zemi dávno neviděly: šedých, vraných i plavých, jako by je stepní vítr nakreslil. Pán/Paní [hlava rodu] z rodu [rod] nabízí prodej. Chce ale víc než zlato: pár mladých chlapců z tvé družiny, aby se u nich naučili jezdit po jejich způsobu. Prý je to otázka vzájemné důvěry. Prý.
+
+1. Koupit stádo za hotové *(jen někdy)*
+2. Poslat jim chlapce na výcvik
+3. Odmítnout. Cizí koně patří na cizí pole
+
+### 10. Listina starého práva  `h_soudci_listina` *(Šlechtic + Panovník)*
+
+> Písaři z Právova našli ve zdech soudního dvora listinu, která tvrdí, že při sporech má platit právo starší než kterýkoli dnešní titul. Pán/Paní [hlava rodu] z rodu [rod] nabízí, že soud zapíše tvůj rod do listiny jako ten, kdo právo drží zákonně. „Samozřejmě,“ dodává, „právo není zadarmo. Ani listina.“
+
+1. Zaplatit písařům za rozsudek *(jen někdy)*
+2. Nechat listinu ověřit u soudu *(riskantní volba)*
+3. Listinu zabavit a soud zakázat
+
+### 11. Turnaj rodů  `h_turnaj_rodu` *(Šlechtic + Panovník)*
+
+> Rod [rod] pořádá na svém sídle [sídlo rodu] velký turnaj. Přijedou rytíři z půl země a pán/paní [hlava rodu] vzkazuje, že místo v čestné lóži je pro tebe připravené. Kdo se turnaje zúčastní, ukáže se. Kdo nepřijede, ukáže se také.
+
+1. Přijet a sám se utkat v klání *(riskantní volba)*
+2. Sedět v lóži a vsadit na favorita *(jen někdy)*
+3. Omluvit se a poslat dar
+
+### 12. Rod, který příliš zesílil  `h_v_mocny_rod` *(Panovník)*
+
+> Zprávy se ke dvoru sbíhají šeptem: rod [rod] drží víc zbrojných než koruna dokáže zaplatit. Pán/Paní [hlava rodu] se na sněmu usmívá a nikdy neřekne nic, co by šlo vyložit jako hrozbu. [chancellor.Title] [chancellor.name] ten klid nesnáší: „Kdo nic nežádá,“ praví, „ten buď nic nechce, nebo chce všechno.“
+
+1. Zkrotit rod právem: zabavit část lén *(riskantní volba)*
+2. Udělit rodu nové léno a přízeň *(jen někdy)*
+3. Svolat sněm a rozdělit jeho půdu mezi jiné *(riskantní volba)*
+4. Nechat být. Zatím
+
+### 13. Rod vypověděl poslušnost  `h_v_vzpoura_rodu` *(Panovník, vynucená)*
+
+> Sídlo [sídlo rodu] zavřelo brány a z věže se dívá cizí korouhev. Rod [rod] vypověděl poslušnost. Pán/Paní [hlava rodu] posílá herolda s listinou stížností: koruna prý nectí staré právo, zapomíná na věrné, prý je čas vyměnit toho, kdo sedí na trůně. V krajích se zvedá prach. Lidé nevědí, komu přísahat, a [marshal.title] [marshal.name] žádá rozkaz.
+
+1. Vytáhnout proti rodu *(riskantní volba)*
+2. Jednat s rodem a splnit část požadavků *(jen někdy)*
+3. Svolat věrné rody *(jen někdy)*
+
+### 14. Žádost o léno  `h_v_zadost_o_leno` *(Panovník)*
+
+> Pán/Paní [hlava rodu] z rodu [rod] klečí před trůnem s listinou v ruce. Rod koruně sloužil věrně a jeho synové padli pod královskou korouhví. Žádá o pusté léno u hranice, které leží ladem od posledního moru. „Není to dar,“ říká, „je to odměna. A pojistka, aby koruna věděla, kde stojím.“
+
+1. Léno udělit a přijmout slib věrnosti
+2. Léno prodat za zlato
+3. Odmítnout. Půda patří koruně
+
+### 15. Rod nabízí sňatek s korunou  `h_v_snatek_koruny` *(Panovník)*
+
+> Rod [rod] nabízí sňatek: dědic/dědička [heir.name] a nejmladší potomek rodu. Věno by bylo štědré, pouto mezi korunou a rodem pevné a nikdo by se pak nedivil, že pán/paní [hlava rodu] sedí na sněmu po pravici. Dvůr se dělí: jedni to vítají, druzí vědí, co taková svatba znamená, a kdo bude po ní silnější.
+
+1. Přijmout a oslavit svatbu
+2. Poděkovat a odmítnout
+
+### 16. Hotovost se opozdila  `h_v_hotovost_opozdena` *(Panovník)*
+
+> Koruna svolala hotovost a rod [rod] poslal sotva polovinu mužů. Druhou polovinu omluvil: sklizeň, mor mezi dobytkem, rozbité cesty. Pán/Paní [hlava rodu] píše se vznešenou zdvořilostí a bez jediné pravdy. [marshal.Title] [marshal.name] ukazuje na mapu a říká: „Tohle je ten rod, který by měl být první.“
+
+1. Uložit rodu pokutu
+2. Přimhouřit oko
+3. Poslat komisaře, ať muže spočítá *(riskantní volba)*
+
+### 17. Rody před trůnem  `h_v_rody_pred_korunou` *(Panovník)*
+
+> Rod [rod] a rod [druhý rod] předstoupily před trůn se svým sporem. Jde o dluh, o louku, o dávný zápis na hraniční kámen, o urážku na hostině, a jak to bývá, o všechno najednou. Pán/Paní [hlava rodu] mluví hlasitě, pán/paní [hlava druhého rodu] ještě hlasitěji. Dvůr čeká a každý ví, že rozsudek nikdo nezapomene.
+
+1. Rozhodnout ve prospěch rodu [rod]
+2. Rozhodnout ve prospěch rodu [druhý rod]
+3. Nařídit smír pod hrozbou pokuty *(riskantní volba)*
+4. Nechat rozhodnout božím soudem
