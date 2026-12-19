@@ -15,6 +15,7 @@ export const TABS = {
   character: { label: 'Postava', hint: 'Tvé vlastnosti, zranění, výbava a rodokmen.', art: 'character', line: line('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 21c.6-4.6 3.6-7 7.5-7s6.9 2.4 7.5 7"/>') },
   map: { label: 'Mapa', hint: 'Mapa království: kraje, osady, stavby.', art: 'map', line: line('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>') },
   trade: { label: 'Obchod', hint: 'Ceny, karavany a povinné zakázky.', art: 'trade', line: line('<path d="M3 8h13v8H3z"/><path d="M16 11h3.5l1.5 2.5V16h-5z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>') },
+  treasury: { label: 'Pokladna', hint: 'Kniha příjmů a výdajů, doba, daně a dluhy.', art: 'treasury', line: line('<ellipse cx="12" cy="6.5" rx="7" ry="2.6"/><path d="M5 6.5v5c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-5"/><path d="M5 11.5v5c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-5"/>') },
   war: { label: 'Válka', hint: 'Verbování, tažení a posádky.', art: 'war', line: ICONS.army.replace('class="ico"', 'class="bt-line"') },
   court: { label: 'Dvůr', hint: 'Rodina a rádci: kdo je kdo a co si myslí.', art: 'court', line: ICONS.legitimacy.replace('class="ico"', 'class="bt-line"') },
   family: { label: 'Rodina', hint: 'Rodina a sousedé ve vsi.', art: 'family', line: line('<path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>') },

@@ -2392,3 +2392,28 @@ button.ctb-title.crit b { color: #f0a08c; }
 }
 
 .hs-heirs { display: block; margin-top: .1rem; color: var(--ink-faint, #7a6a52); }
+
+/* ---- Pokladna (panels.js): ledger, the times, taxes, debts ---- */
+.ledger-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .ledger-cols { grid-template-columns: 1fr; } }
+.tr-role { font-family: var(--font-caps); font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-faint); }
+.tr-text { font-size: .88rem; color: var(--ink-soft); margin: .2rem 0 0; line-height: 1.4; }
+.tr-sub { margin-top: .8rem !important; }
+.ledger { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: .3rem; }
+.ledger td { padding: .18rem 0; border-bottom: 1px dotted rgba(90,70,45,.25); vertical-align: top; }
+.ledger td:last-child { text-align: right; white-space: nowrap; padding-left: .6rem; font-variant-numeric: tabular-nums; }
+.ledger .pos { color: #3f6b34; }
+.ledger .neg { color: #8c2f22; }
+.ledger tr.total td { border-bottom: none; border-top: 1px solid var(--ink-faint); font-weight: 600; padding-top: .35rem; }
+.situation { display: flex; flex-direction: column; padding: .45rem 0; border-bottom: 1px dotted rgba(90,70,45,.25); }
+.situation:last-child { border-bottom: none; }
+.situation span { font-size: .9rem; color: var(--ink-soft); }
+.situation small { color: var(--ink-faint); font-size: .78rem; }
+.tax-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+.tax-btn { font: inherit; font-size: .82rem; padding: .3rem .7rem; border: 1px solid var(--ink-faint); background: rgba(255,255,255,.35); color: var(--ink); cursor: pointer; }
+.tax-btn:hover:not(:disabled) { border-color: var(--ink); background: rgba(200,164,106,.25); }
+#treasury-body .tax-btn.on { background: #2a221b; color: #ebe3d1; border-color: #2a221b; }
+.tax-btn:disabled { opacity: .45; cursor: not-allowed; }
+.loan { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .4rem 0; border-bottom: 1px dotted rgba(90,70,45,.25); font-size: .9rem; }
+.loan-sizes { display: flex; gap: .3rem; flex-shrink: 0; }
+@media (max-width: 560px) { .loan { flex-direction: column; align-items: flex-start; } }
