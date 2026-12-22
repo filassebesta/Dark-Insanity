@@ -961,7 +961,7 @@ export function rollParts(state, choice) {
   const helper = (role) => `Schopn${state[role].gender === 'female' ? 'á' : 'ý'} ${roleLabel(role, state[role].gender, state.scenario, state.flags).toLowerCase()}`;
   if (choice.resourceKey === 'army' && capable(state, 'marshal')) add(helper('marshal'), 6);
   // the lead general and an ally's riders in every fight of the story (career.js)
-  if ((choice.resourceKey === 'army' || choice.war) && state.scenario !== 'sedlak') {
+  if ((choice.resourceKey === 'army' || choice.armyRoll) && state.scenario !== 'sedlak') {
     const g = leadGeneral(state);
     if (g) add(`${g.gender === 'female' ? 'Vojevůdkyně' : 'Vojevůdce'} ${g.name}`, generalEdge(state) * 100);
     add('Spojenecká korouhev', pactWarEdge(state) * 100);

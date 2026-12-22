@@ -54,6 +54,7 @@ node tools/sim/sim_trade.mjs sedlak 200    # libovolný scénář s botem, kter�
 node tools/sim/sim_empire.mjs 300 40 careful  # císař se dvěma korunami: příběhy říše, věrnost zemí, konce (mód random|smart|careful)
 node tools/sim/sim_regency.mjs 200 panovnik  # dítě na trůnu: regentství, plnoletost, zakázané činy dítěte
 node tools/sim/test_houses.mjs                # velké rody: všechny události rodů, akce panelu, staré uložené hry (výstup „all ok“)
+node tools/sim/test_path.mjs                  # ekonomika, vojevůdci, cesty šlechtice a korouhve: každá událost a volba, úspěch i neúspěch, obě pohlaví (výstup „problems: 0“)
 node tools/sim/sim_war.mjs 150 40          # vojsko podle typů pod zátěží: verbování, posádky, tažení, bitvy; kontroluje army == součet troops
 ```
 
@@ -496,7 +497,7 @@ a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `pro
 
 Velké rody (osm, vztahy mezi nimi, 17 nových událostí; viz kap. 4): `sim_noble.mjs 400 1` ~310/400 korunováno (před: ~305–310), kolaps ~8 % (jako dřív), `sim_career` koruna ~92 % (před 89 %), svobodník medián r. 6; `sim.mjs`, `sim_peasant.mjs`, `sim_regency.mjs`, `sim_empire.mjs` a `sim_trade.mjs` bez chyb a beze změny mimo šum. Pozor: roční dar rodu smí být jídlo, víra, zlato, prestiž, stabilita nebo legitimita, **vojsko ne** (zkouška s +3 vojska ročně zdvojnásobila kolaps šlechtice).
 
-Pokladna, doba, vojevůdci a cesty šlechtice (kap. 4): `sim_noble.mjs 400 1` (náhodné volby) korunováno ~200/400, **maršálek ~8 %**, **nejmocnější rod ~9 %**, kolaps ~14 % (main bez nich ~8 %, hry jsou delší, protože část rodů jde jinou cestou než ke koruně); `SMART=0.4 sim_career.mjs 300 0.7 150` koruna ~92 % (beze změny), zlatý věk ~57 % (main ~62 %: situace jsou zkouška navíc); `sim.mjs`, `sim_peasant.mjs`, `sim_war.mjs` (0 porušení), `test_houses.mjs`, `test_extinct.mjs`, `sim_trade.mjs`, `sim_empire.mjs`, `sim_regency.mjs` bez chyb. Páky: `SITUATION_CHANCE` (0,1), `TAX_LEVELS`, `LENDERS`, `MAGNATE_LANDS`/`MAGNATE_SEASONS`, prahy slávy v `g_zemsky_hejtman` (16) a `g_marsalek` (34), `generalEdge`.
+Pokladna, doba, vojevůdci a cesty šlechtice (kap. 4): `sim_noble.mjs 400 1` (náhodné volby) korunováno ~200/400, **maršálek ~8 %**, **nejmocnější rod ~9 %**, kolaps ~14 % (main bez nich ~8 %; hry jsou ale delší, protože část rodů jde jinou cestou než ke koruně — na 1000 tahů je špatných konců méně než v main: 1,44 proti 1,73); `SMART=0.4 sim_career.mjs 300 0.7 150` koruna ~92 % (beze změny), zlatý věk ~57 % (main ~62 %: situace jsou zkouška navíc); `sim.mjs`, `sim_peasant.mjs`, `sim_war.mjs` (0 porušení), `test_houses.mjs`, `test_extinct.mjs`, `sim_trade.mjs`, `sim_empire.mjs`, `sim_regency.mjs` bez chyb. Páky: `SITUATION_CHANCE` (0,1), `TAX_LEVELS`, `LENDERS`, `MAGNATE_LANDS`/`MAGNATE_SEASONS`, prahy slávy v `g_zemsky_hejtman` (16) a `g_marsalek` (34), `generalEdge`.
 
 ---
 

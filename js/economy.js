@@ -92,6 +92,12 @@ export function taxTargets(state) {
   return { loyalty: t.loyalty, unrest: t.unrest - (state.pact === 'sokolove' ? 4 : 0) }; // the border wardens keep an ally's lands quiet
 }
 
+// a scene waiting in the queue (a chapter card, a regent to choose) goes first (engine.js queueEvent)
+function raise(state, id) {
+  if (!state.pendingEvent) state.pendingEvent = id;
+  else (state.eventQueue = state.eventQueue || []).push(id);
+}
+
 // ---------- loans ----------
 
 function lenderRate(state, key) {
@@ -160,9 +166,9 @@ function payLoans(state, lines, news) {
       const h = LENDERS[loan.lender].house && (state.houses || []).find((x) => x.id === LENDERS[loan.lender].house);
       if (h) h.attitude = clamp(h.attitude - 10);
       news.push(`${loan.name}: dluh nesplacen včas, vzrostl na ${loan.principal} ${coin(state)}.`);
-      if (loan.defaults >= 2 && !state.pendingEvent) {
+      if (loan.defaults >= 2 && state.pendingEvent !== 'e_veritele' && !(state.eventQueue || []).includes('e_veritele')) {
         state.loanCtx = { id: loan.id };
-        state.pendingEvent = 'e_veritele';
+        raise(state, 'e_veritele');
       }
     }
   }
@@ -227,7 +233,7 @@ export function startSituation(state, key = null) {
   const ev = state.scenario === 'sedlak' ? s.eventS : s.eventKingOnly && state.scenario !== 'panovnik' ? null : s.event;
   const home = state.scenario === 'sedlak' ? ['brodna'] : ownLands(state).map((p) => p.id);
   const relevant = !prov || home.includes(prov) || state.scenario === 'panovnik';
-  if (ev && relevant && !state.pendingEvent && Math.random() < 0.75) {
+  if (ev && relevant && !state.pendingEvent && !(state.eventQueue || []).length && Math.random() < 0.75) {
     state.pendingEvent = ev;
     state.situationCtx = { key, prov };
   }

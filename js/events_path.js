@@ -72,7 +72,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Nastražit past s falešnou karavanou',
-        hintType: 'trait', hintKey: 'intelligence', war: true,
+        hintType: 'trait', hintKey: 'intelligence', armyRoll: true,
         isRoll: true, baseChance: 0.45, traitKey: 'intelligence', traitScale: 0.04,
         onSuccess: { effects: { gold: 6, favor: 7 }, career: { renown: 8 }, traitGain: 'intelligence', chronicle: 'Lapkové přepadli vozy plné vojáků. Žádný neutekl.' },
         onFailure: { effects: { army: -4, gold: -5 }, chronicle: 'Lapkové past prohlédli a odvezli vozy i s návnadou.' },
@@ -212,7 +212,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Obejít je horskou stezkou',
-        hintType: 'trait', hintKey: 'intelligence', war: true,
+        hintType: 'trait', hintKey: 'intelligence', armyRoll: true,
         isRoll: true, baseChance: 0.44, traitKey: 'intelligence', traitScale: 0.04,
         onSuccess: { effects: { army: -2, prestige: 4 }, career: { warScore: 1, renown: 8 }, traitGain: 'intelligence', chronicle: 'Vojsko se objevilo markrabatům v zádech. Brod padl skoro bez boje.' },
         onFailure: { effects: { army: -6, food: -4 }, career: { warScore: -1 }, chronicle: 'Horská stezka skončila u propasti. Vojsko se vracelo týden.' },
@@ -227,7 +227,7 @@ export const PATH_EVENTS = [
     choices: [
       {
         label: 'Vyhladovět je',
-        hintType: 'trait', hintKey: 'patience', war: true,
+        hintType: 'trait', hintKey: 'patience', armyRoll: true,
         isRoll: true, baseChance: 0.47, traitKey: 'patience', traitScale: 0.04, resourceKey: 'food', resourceScale: 0.4,
         onSuccess: { effects: { food: -8, prestige: 4 }, career: { warScore: 1, renown: 6 }, chronicle: 'Po čtyřech měsících se Kamenec vzdal. Obránci vyšli kostliví, ale živí.' },
         onFailure: { effects: { food: -12, army: -5 }, career: { warScore: -1 }, chronicle: 'Zima přišla dřív než hlad v pevnosti. Obléhání muselo být zrušeno.' },
@@ -241,7 +241,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Podplatit velitele posádky',
-        hintType: 'resource', hintKey: 'gold', war: true,
+        hintType: 'resource', hintKey: 'gold', armyRoll: true,
         requires: (s) => s.resources.gold >= 15,
         isRoll: true, baseChance: 0.5, traitKey: 'eloquence', traitScale: 0.03,
         onSuccess: { effects: { gold: -15 }, career: { warScore: 1, renown: 3 }, chronicle: 'Brána Kamence se v noci otevřela. Velitel posádky odjel na jih s měšcem.' },
@@ -264,7 +264,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Předstíraný ústup a léčka v lese',
-        hintType: 'trait', hintKey: 'intelligence', war: true,
+        hintType: 'trait', hintKey: 'intelligence', armyRoll: true,
         isRoll: true, baseChance: 0.4, traitKey: 'intelligence', traitScale: 0.04,
         onSuccess: { effects: { army: -4, prestige: 10 }, career: { warScore: 2, renown: 16 }, traitGain: 'intelligence', chronicle: 'Markrabata hnala „prchající“ vojsko přímo do lesa plného lučištníků. Nikdo z nich nedojel domů.' },
         onFailure: { effects: { army: -10 }, career: { warScore: -2 }, chronicle: 'Ústup přestal být předstíraný. Vojsko se rozuteklo do lesů.' },
@@ -286,7 +286,7 @@ export const PATH_EVENTS = [
     choices: [
       {
         label: 'Přijmout kapitulaci a uzavřít kroniku jako vítěz',
-        requires: (s) => c(s).war.score >= 2,
+        requires: (s) => (c(s).war?.score ?? 0) >= 2,
         hintType: 'resource', hintKey: 'prestige',
         career: { war: 'end', renown: 10 },
         effects: { prestige: 12, favor: 15, gold: 25, legitimacy: 8 },
@@ -296,7 +296,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Přijmout kapitulaci a hledět ještě výš',
-        requires: (s) => c(s).war.score >= 2,
+        requires: (s) => (c(s).war?.score ?? 0) >= 2,
         hintType: 'resource', hintKey: 'legitimacy',
         career: { war: 'end', renown: 10, path: 'crown' },
         effects: { prestige: 12, favor: 15, gold: 25, legitimacy: 8 },
@@ -305,7 +305,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Uzavřít mír a vyměnit zajatce',
-        requires: (s) => c(s).war.score >= 0 && c(s).war.score < 2,
+        requires: (s) => (c(s).war?.score ?? 0) >= 0 && (c(s).war?.score ?? 0) < 2,
         hintType: 'trait', hintKey: 'patience',
         career: { war: 'end', renown: 4 },
         effects: { prestige: 4, favor: 4 },
@@ -313,7 +313,7 @@ export const PATH_EVENTS = [
       },
       {
         label: 'Přijmout potupný mír',
-        requires: (s) => c(s).war.score < 0,
+        requires: (s) => (c(s).war?.score ?? 0) < 0,
         hintType: 'resource', hintKey: 'favor',
         career: { war: 'end', rank: '-1', renown: -15 },
         effects: { favor: -15, prestige: -10, gold: -10 },
@@ -452,7 +452,7 @@ export const PATH_EVENTS = [
     choices: [
       {
         label: 'Postavit se koalici v poli',
-        hintType: 'resource', hintKey: 'army', war: true,
+        hintType: 'resource', hintKey: 'army', armyRoll: true,
         isRoll: true, baseChance: 0.36, traitKey: 'strength', traitScale: 0.03, resourceKey: 'army', resourceScale: 0.6,
         onSuccess: { effects: { army: -10, prestige: 14 }, hiddenEffects: { setFlag: 'coalition_faced' }, houseEffects: { '*': { power: -8, attitude: -6 } }, chronicle: 'Koalice se rozbila o korouhve rodu {dynastyName}. Od toho dne nikdo nepochybuje, kdo je v zemi nejmocnější.' },
         onFailure: { effects: { army: -14, prestige: -8 }, hiddenEffects: { setFlag: 'coalition_faced' }, loseLand: 'newest', chronicle: 'Koalice zvítězila. Rod {dynastyName} musel vydat panství a začít znovu.' },

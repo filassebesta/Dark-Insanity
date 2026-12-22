@@ -143,7 +143,7 @@ export const ECONOMY_EVENTS = [
     choices: [
       {
         label: 'Vyzbrojit lodě a vyhnat piráty',
-        hintType: 'resource', hintKey: 'army', war: true,
+        hintType: 'resource', hintKey: 'army', armyRoll: true,
         isRoll: true, baseChance: 0.4, traitKey: 'strength', traitScale: 0.03, resourceKey: 'army', resourceScale: 0.5,
         onSuccess: { effects: { army: -3, gold: 6, prestige: 8 }, economy: { endSituation: 'pirati' }, chronicle: 'Pirátské lodě hoří u Mlžných Blat. Moře je zase volné a kapitáni pijí na zdraví rodu {dynastyName}.' },
         onFailure: { effects: { army: -8, prestige: -4 }, chronicle: 'Piráti znali každou mělčinu. Dvě lodě se nevrátily.' },
