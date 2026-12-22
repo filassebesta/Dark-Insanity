@@ -21,9 +21,10 @@ import { renderTownPlan, townSidebar, farmIcon, fitPlaques, fitScene } from './t
 import { buyStock, sellStock, grindGrain, millGrain, ensureFarm, roomFor, countOf, eatFood, STOCK, ANIMALS, plural } from './farm.js';
 import { worldSvg, worldSidebar, WORLD_IMAGE } from './world.js';
 import {
-  warTargets, warBlock, startWar, recallWar, warTarget, marchShare, warOrigin, oddsLabel, leaderLabel,
+  warTargets, warBlock, startWar, recallWar, warTarget, marchShare, warOrigin, oddsLabel, leaderLabel, leaderPerson,
 } from './war.js';
-import { warTabsHtml, armyTabHtml, garrisonTabHtml, corpsPickerHtml, clampCorps, handleWarUi } from './war_ui.js';
+import { leadGeneral } from './career.js';
+import { warTabsHtml, armyTabHtml, garrisonTabHtml, generalsTabHtml, corpsPickerHtml, clampCorps, handleWarUi } from './war_ui.js';
 import { troopsTotal, garrisonMen, garrisonLabel, syncTroops } from './troops.js';
 
 const W = 1264;
@@ -1197,6 +1198,7 @@ function showWarOverview() {
   syncTroops(state); // the army number may have moved (a caravan's escort); the troops follow
   if (warForm.tab === 'army') return sidebar(warTabsHtml(warForm) + armyTabHtml(state, warForm));
   if (warForm.tab === 'garrison') return sidebar(warTabsHtml(warForm) + garrisonTabHtml(state, warForm));
+  if (warForm.tab === 'generals') return sidebar(warTabsHtml(warForm) + generalsTabHtml(state));
   if (state.war) return showWarStatus();
   const targets = warTargets(state);
   const keys = Object.keys(targets);
@@ -1225,8 +1227,9 @@ function showWarOverview() {
       <div class="trade-goods">
         <button class="trade-chip${warForm.leader === 'marshal' ? ' on' : ''}" data-war-leader="marshal">${esc(state.marshal.name)} <small>${esc(leaderLabel('marshal', state))}</small></button>
         ${state.ruler.age >= 16 ? `<button class="trade-chip${warForm.leader === 'ruler' ? ' on' : ''}" data-war-leader="ruler">${esc(state.ruler.name)} <small>osobně</small></button>` : ''}
+        ${leadGeneral(state) ? `<button class="trade-chip${warForm.leader === 'general' ? ' on' : ''}" data-war-leader="general">${esc(leadGeneral(state).name)} <small>${esc(leaderLabel('general', state))}</small></button>` : ''}
       </div>
-      <p class="map-desc war-note">${warForm.leader === 'ruler' ? (state.ruler.gender === 'female' ? 'Vládkyně v čele zvedá morálku i šance, ale může být zraněna a doma bude chybět.' : 'Vládce v čele zvedá morálku i šance, ale může být zraněn a doma bude chybět.') : `${state.marshal.name} vede bez rizika pro ${state.ruler.gender === 'female' ? 'vládkyni' : 'vládce'}, muži ale bojují s menším zápalem.`}</p>
+      <p class="map-desc war-note">${warForm.leader === 'general' && leadGeneral(state) ? `${esc(leadGeneral(state).name)} vede za žold. Bez rizika pro ${state.ruler.gender === 'female' ? 'vládkyni' : 'vládce'}; jak dobře, záleží na umění války a povaze.` : warForm.leader === 'ruler' ? (state.ruler.gender === 'female' ? 'Vládkyně v čele zvedá morálku i šance, ale může být zraněna a doma bude chybět.' : 'Vládce v čele zvedá morálku i šance, ale může být zraněn a doma bude chybět.') : `${state.marshal.name} vede bez rizika pro ${state.ruler.gender === 'female' ? 'vládkyni' : 'vládce'}, muži ale bojují s menším zápalem.`}</p>
       <div class="trade-estimate">
         <span>Síly: <b class="${tone}">${odds}</b> · ${esc(t.enemy)}</span>
         <span>Zásoby: ${Math.ceil((men - (warForm.corps.merc || 0)) / 8)} jídla za období · v sýpkách ${state.resources.food}</span>
@@ -1240,7 +1243,7 @@ function showWarOverview() {
 function showWarStatus() {
   const w = state.war;
   const t = warTarget(state);
-  const leader = w.leader === 'ruler' ? state.ruler.name : state.marshal.name;
+  const leader = leaderPerson(state, w.leader).name;
   const marching = state.turn < w.arrive;
   const [odds, tone] = oddsLabel(state, w.target, w.troops || w.power);
   const corpsLine = Object.entries(w.troops || {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${TROOP_NAMES[k]}`).join(' · ');

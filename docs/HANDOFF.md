@@ -54,6 +54,7 @@ node tools/sim/sim_trade.mjs sedlak 200    # libovolný scénář s botem, kter�
 node tools/sim/sim_empire.mjs 300 40 careful  # císař se dvěma korunami: příběhy říše, věrnost zemí, konce (mód random|smart|careful)
 node tools/sim/sim_regency.mjs 200 panovnik  # dítě na trůnu: regentství, plnoletost, zakázané činy dítěte
 node tools/sim/test_houses.mjs                # velké rody: všechny události rodů, akce panelu, staré uložené hry (výstup „all ok“)
+node tools/sim/test_path.mjs                  # ekonomika, vojevůdci, cesty šlechtice a korouhve: každá událost a volba, úspěch i neúspěch, obě pohlaví (výstup „problems: 0“)
 node tools/sim/sim_war.mjs 150 40          # vojsko podle typů pod zátěží: verbování, posádky, tažení, bitvy; kontroluje army == součet troops
 ```
 
@@ -77,6 +78,10 @@ musí být aktivní, jinak je mapa skrytá. Screenshoty ukládat mimo repozitá�
 | `js/court.js` | role a tituly dvora podle scénáře, životopisy, povahy rádců |
 | `js/council.js` | rada: rádci doporučují volbu |
 | `js/trade.js` | obchod: zboží, trhy, karavany, zakázky (bez DOM) |
+| `js/economy.js` | pokladna: kniha příjmů, daně, půjčky, doba (situace) (bez DOM) |
+| `js/career.js` | vojevůdci, cesty šlechtice (meč koruny, pán země), korouhve (bez DOM) |
+| `js/panels.js` | panel Pokladna a karta Cesta rodu |
+| `js/banners.js` | kresba korouhví rodů a koruny |
 | `js/map.js` | interaktivní malovaná mapa (SVG nad obrázkem), vrstvy, výnosy, obchodní vrstva, vstup do měst |
 | `js/build.js` | stavění: sídla, úrovně, parcely, budovy, stavební hutě, výnosy staveb (bez DOM) |
 | `js/town.js` | plán sídla (parcely, kreslené budovy, jmenovky, staveniště) a boční panel stavění; na gruntu i výběh se zvířaty a panel Hospodářství |
@@ -424,6 +429,18 @@ Cizí vládci: `{realm.east}` („král Ctibor“), `{realm.east.Ruler}` (toté�
 - **UI:** panel Rody / Vazalové je `renderHousesPanel` v `ui.js` (prefix `hs-` v `style.css`): erb, zaměření, vztah, moc, družina (třibarevný pruh), přínos přátelského rodu, tři nejsilnější vztahy s jinými rody, tlačítka akcí a dole žebříček vztahů mezi rody. Kliky obsluhuje `main.js` (`#houses-list`). Erby kreslí `crests.js` (štít 40 × 48; jedna funkce na rod).
 - **Test:** `node tools/sim/sim_noble.mjs 400 1` a `SMART=0.4 node tools/sim/sim_career.mjs 400 0.7 150` (viz kap. 6), a hlavně `node tools/sim/test_houses.mjs`: každá událost z `events_houses.js` v obou stupních a u obou pohlaví, každá volba s úspěchem i neúspěchem (žádný nevyřešený token ani výjimka), akce panelu, oprava starých uložených her, souměrnost vztahů, součet družiny a pán Sedláka.
 
+### Pokladna, daně, půjčky a doba (`js/economy.js`, `js/events_economy.js`, `js/panels.js`)
+- **Záložka Pokladna** (ikona měšce, `treasury` v `tab_icons.js`, panel `#panel-treasury`): **kniha příjmů a výdajů** za minulé období (zlato i jídlo po řádcích: daně z krajů, vojsko, dvůr, stavby, statek, práva, žold vojevůdců, úroky…), **doba** (běžící situace), **daně** a **dluhy**. Obchod a události se počítají zvlášť. Kniha se skládá v `processTurnEconomy` (engine.js) a `advanceTurn` do ní doplní stavby, statek, práva a cizí koruny; ukládá se do `state.economy.ledger`.
+- **Daně** (jen šlechtic a král, jednou za rok): nízké ×0,7 daní, věrnost +6 a nepokoje −5 v cíli driftu krajů; vysoké ×1,4, věrnost −7, nepokoje +9. Násobí se jen podíl daní (`totalWealth / goldDiv`), ne žold ani ostatní (`processEconomy`, `taxTargets` → `driftProvinces`).
+- **Půjčky** (`LENDERS`): bankéři z Bílé Brány 5 %, kupecká gilda z Brodu 6 % (rod Přívozských), lichvář 9 %; na 8 období, nejvýš dva dluhy. Úrok každé období; nesplacený dluh naroste o čtvrtinu, odloží se o 4 období, prestiž −5 a rod věřitele vztah −10; druhé nesplacení vyvolá `e_veritele`. Rod se vztahem < 25 nepůjčí. Korouhev Bílé Brány zlevní půjčku o 2 %.
+- **Doba / situace** (`SITUATIONS`, šance 10 % za období, nejvýš dvě naráz, od 4. období): neúroda, hojný rok, sucho, mor dobytka, nové ložisko, válka v Markách, piráti, znehodnocená mince, jarmark v Brodu, stávka cechů, hlad po zboží na Jihu, povodeň, drahé peníze, železná horečka. Mění ceny na trzích (`addTradeMod`), riziko karavan (`riskModifier` v `riskOf`), výrobu kraje (`productionMod` v produkci `trade.js`: mor a stávka ji zastaví, ložisko zdvojí), jídlo a daně. Když se týká hráčovy půdy, vyvolá v 75 % rozhodnutí (`e_*`, u sedláka `s_e_*`; `situationCtx` dá `{province.name}` přes `target`). Větev `economy: { endSituation: 'ctx'|klíč, situation, situationWealth, forgiveLoan, stretchLoan, tax }`. Tokeny `{sit.prov}`, `{loan.name}`, `{loan.sum}`.
+
+### Vojevůdci, cesty šlechtice a korouhve (`js/career.js`, `js/events_path.js`, `js/banners.js`)
+- **Vojevůdci** (Válka → záložka **Vojevůdci** v `war_ui.js`): každý rok tři zájemci (žoldnéř, syn kováře, cizinec, mladý rytíř, muž z rodu), umění války 2–9, věrnost, žold za období, povaha (odvážný, opatrný, lstivý, oblíbený, krutý, zkušený, úplatný). Šlechtic uživí 1 (+1 od velmože, +1 od zemského hejtmana), král 3. Vrchní velitel může **vést tažení** (`leader: 'general'` ve `war.js`; `leaderPerson`, `leaderLabel`), jeho `generalEdge` se přičítá k `warBonus` i `commanderEdge` v bitvě a ukáže se jako modifikátor v hodu u voleb s `resourceKey: 'army'` nebo `war: true`. Po vyhraném tažení se může zlepšit, po prohraném může padnout (`afterCampaign`). Úplatný při prázdné pokladně zběhne s pěti muži. Rodový tvar `{O:…|…}` = vrchní vojevůdce.
+- **Rozcestí šlechtice** (`n_rozcesti`, od 6. období, dokud nezačne boj o trůn): **Meč koruny** (hodnosti Hejtman → Zemský hejtman → Maršálek, sláva vojevůdce, velká válka s Markami ve čtyřech krocích `g_tazeni_1..3`, `g_mir`; vítěz může uzavřít kroniku koncem **marsalek**), **Pán země** (panství = vlastní kraje + zabrané državy; když je rod 8 období v řadě nejmocnější s aspoň 3 panstvími, přijde `m_vrchol` s koncem **magnat**; ve 3. období té řady se rody spojí v koalici `m_koalice`), nebo **cesta ke koruně** (původní příběh z main). Na cestě meče a půdy se boj o trůn (`processThroneArc`) nespouští; obě finále i `g_kralova_zarlivost` umožní přejít na cestu ke koruně. Stav ukazuje karta **Cesta rodu** nahoře v panelu Rody.
+- **Korouhve** (`k_korouhve`, vynucená): jakmile je šlechtic velmož, zemský hejtman nebo má dvě panství, nabídne se výběr korouhve: koruna a každý živý rod, jako mřížka vlajek (`banners.js` kreslí látku s erbem z `crests.js`). Na kartě je jen povaha rodu, hlava a vztah; dar spojence se ukáže až po volbě v kartě Cesta rodu. Zvolený rod se stane spojencem (+15), rod, který ho nejvíc nesnáší (`rivalOf` podle `relation`), nepřítelem (−15). Dary: koruna a Brána a Přívoz 1 zlato za období, Jelenové 1 jídlo, Rudí doplňují vojsko a s Pustopolskými zlepšují šance v boji (`pactWarEdge`), Sokolové zklidní kraje, Kříž víra a stabilita, Pustopolští prestiž, Právovští nárok, Přívozští bezpečnější karavany, Brána levnější půjčky. Spojenec se vztahem < 30 korouhev stáhne. Navazují `k_spojenec_zada`, `k_dar_spojence`, `k_rival_utoci`, `k_nova_korouhev`, a pro všechny vládce `vv_spor_generalu`, `vv_kondotier`.
+- Větve: `career: { path, rank, renown, war: 'start'|'end', warScore, freeGeneral }`, `gainLand: 'target'` (kraj nebo država rodu z `eventContext.house`), `loseLand: 'newest'`, `pact: <rod>|'crown'|'break'`, `declinePact`, `generalLoyalty`.
+
 ## 5. Obrázky — jak to funguje a co chybí
 
 **Hra si obrázky hledá sama** podle názvu souboru, když chybí, použije zálohu:
@@ -479,6 +496,8 @@ Hlavní páky: šance u `n_smrt_krale` (Šlechtic), ceny `s_vykup` a `s_zemansky
 a šance rytířské bitvy (Sedlák), ekonomika v `processPeasantEconomy` a `processTurnEconomy`.
 
 Velké rody (osm, vztahy mezi nimi, 17 nových událostí; viz kap. 4): `sim_noble.mjs 400 1` ~310/400 korunováno (před: ~305–310), kolaps ~8 % (jako dřív), `sim_career` koruna ~92 % (před 89 %), svobodník medián r. 6; `sim.mjs`, `sim_peasant.mjs`, `sim_regency.mjs`, `sim_empire.mjs` a `sim_trade.mjs` bez chyb a beze změny mimo šum. Pozor: roční dar rodu smí být jídlo, víra, zlato, prestiž, stabilita nebo legitimita, **vojsko ne** (zkouška s +3 vojska ročně zdvojnásobila kolaps šlechtice).
+
+Pokladna, doba, vojevůdci a cesty šlechtice (kap. 4): `sim_noble.mjs 400 1` (náhodné volby) korunováno ~200/400, **maršálek ~8 %**, **nejmocnější rod ~9 %**, kolaps ~14 % (main bez nich ~8 %; hry jsou ale delší, protože část rodů jde jinou cestou než ke koruně — na 1000 tahů je špatných konců méně než v main: 1,44 proti 1,73); `SMART=0.4 sim_career.mjs 300 0.7 150` koruna ~92 % (beze změny), zlatý věk ~57 % (main ~62 %: situace jsou zkouška navíc); `sim.mjs`, `sim_peasant.mjs`, `sim_war.mjs` (0 porušení), `test_houses.mjs`, `test_extinct.mjs`, `sim_trade.mjs`, `sim_empire.mjs`, `sim_regency.mjs` bez chyb. Páky: `SITUATION_CHANCE` (0,1), `TAX_LEVELS`, `LENDERS`, `MAGNATE_LANDS`/`MAGNATE_SEASONS`, prahy slávy v `g_zemsky_hejtman` (16) a `g_marsalek` (34), `generalEdge`.
 
 ---
 

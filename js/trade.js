@@ -8,6 +8,7 @@
 // a given load by a deadline; the king's and the lord's are obligations.
 // No DOM here — map.js draws it, engine.js runs it every season.
 
+import { riskModifier, productionMod } from './economy.js';
 import { clamp, randInt, bumpStat, grosLabel, clampRes } from './data.js';
 import { makeChronicleEntry } from './state.js';
 import { privilegeStock, contractBonus } from './privileges.js';
@@ -156,6 +157,7 @@ export function riskOf(state, dest, escort) {
   const m = MARKETS[dest];
   let risk = m.risk || 0;
   if (m.sea && state.flags.o_lod) risk -= 0.08;
+  risk += riskModifier(state, dest, m); // pirates, a war in the east (economy.js)
   if (escort) risk /= 2;
   return Math.max(0.02, risk);
 }
@@ -600,7 +602,9 @@ function produce(state) {
   for (const p of state.provinces) {
     if (p.lost || (p.owner && p.owner !== 'player')) continue;
     const good = PROVINCE_GOOD[p.id];
-    for (let i = 0; i < rolls; i++) if (Math.random() < 0.15 + p.wealth / 300) add(good, 1);
+    const mod = productionMod(state, p.id); // a plague or a strike stops the land, a new vein doubles it (economy.js)
+    if (mod < 0) continue;
+    for (let i = 0; i < rolls + mod; i++) if (Math.random() < 0.15 + p.wealth / 300) add(good, 1);
   }
 }
 

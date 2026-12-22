@@ -20,6 +20,8 @@ import { autoFight } from './battle.js';
 import { processPrivileges, applyPrivilegeEffects, flushPrivilegeNews, privilegeTokens } from './privileges.js';
 import { empireTokens, empireGenders, processEmpire, empireYear, applyEmpireBranch, heldKeys } from './empire.js';
 import { ensureHouses, housesNeedMending, houseYear, addRel, ageHeirs, takeNextHead, applyHouseFate, heirsLine } from './houses.js';
+import { ensureEconomy, processEconomy, taxTargets, economyTokens, applyEconomyEffects } from './economy.js';
+import { careerTokens, applyCareerEffects, processCareer, generalEdge, pactWarEdge, leadGeneral, generalGender, pathOf } from './career.js';
 import { regencyTokens, startRegency, applyRegencyBranch, processRegency, regencyOn, childRuler, COMING_OF_AGE } from './regency.js';
 
 const TRAIT_MIN = 1;
@@ -77,6 +79,8 @@ export function interpolate(state, text) {
   Object.assign(dict, injuryTokens(state));
   Object.assign(dict, warTokens(state));
   Object.assign(dict, privilegeTokens(state)); // {privilege.name} the right a lord is taking back
+  Object.assign(dict, careerTokens(state)); // {general.name} {rank.title} {pact.short} (career.js)
+  Object.assign(dict, economyTokens(state)); // {sit.prov} {loan.name} {loan.sum} (economy.js)
   Object.assign(dict, empireTokens(state), regencyTokens(state));
   const town = ctx.town && settlementDef(ctx.town);
   if (town) {
@@ -156,7 +160,7 @@ export function interpolate(state, text) {
     K: king ? king.gender : 'male', F: state.formerKing ? state.formerKing.gender : 'male',
     C: state.lastBirth ? state.lastBirth.gender : 'male',
     B: state.lastBastard ? state.lastBastard.gender : 'male',
-    Q: state.chancellor ? state.chancellor.gender : 'male', V: state.marshal ? state.marshal.gender : 'male', Y: state.spymaster ? state.spymaster.gender : 'male',
+    O: generalGender(state), Q: state.chancellor ? state.chancellor.gender : 'male', V: state.marshal ? state.marshal.gender : 'male', Y: state.spymaster ? state.spymaster.gender : 'male',
     P: (state.pastRulers || []).length ? state.pastRulers.at(-1).gender : 'male',
     // the foreign rulers: {E:…|…} Eastern Marches, {N:…|…} Northern Wastes, {S:…|…} Southern Empire
     E: state.realms?.east?.ruler.gender, N: state.realms?.north?.ruler.gender, S: state.realms?.south?.ruler.gender,
@@ -165,7 +169,7 @@ export function interpolate(state, text) {
     ...empireGenders(state),
   };
   return text
-    .replace(/\{([RHJTDLMKFCPBENSQVYGUWXZ]):([^|{}]*)\|([^|{}]*)\}/g, (m, who, male, female) => (genderOf[who] === 'female' ? female : male))
+    .replace(/\{([RHJTDLMKFCPBENSOQVYGUWXZ]):([^|{}]*)\|([^|{}]*)\}/g, (m, who, male, female) => (genderOf[who] === 'female' ? female : male))
     .replace(/\{([\w.]+)\}/g, (m, key) => (key in dict ? dict[key] : m));
 }
 
@@ -486,6 +490,8 @@ export const NOBLE_ENDINGS = {
   },
   empire_peak: (s) => `Tři koruny drží pohromadě i bez meče na stole. ${s.ruler.name} z rodu ${s.dynastyName} odchází na vrcholu říše, v níž markrabata, náčelníci i velmoži z Vlčího Údělu sedí u jednoho stolu a daně chodí včas. Kronikáři v Markách, v horách i v hlavním městě budou psát o době, kdy se země poprvé naučily dohodnout — a nikdo ještě netuší, jak dlouho to bez ${s.ruler.gender === 'female' ? 'ní' : 'něj'} vydrží.`,
   empire_fall: (s) => `Poslední cizí koruna je pryč a říše, kterou ${s.ruler.name} {R:skládal|skládala} z dobytých zemí, se rozpadla stejně rychle, jako vznikla. Zbývá Vlčí Úděl, rod ${s.dynastyName} a kronika, která si zapamatuje, že kdo dobývá mečem, musí vládnout trpělivostí — a že to druhé je těžší.`,
+  marsalek: (s) => `Markraběcí korouhve visí v královské síni a pod nimi stojí ${s.ruler.name} z rodu ${s.dynastyName}, ${s.ruler.gender === 'female' ? 'maršálka' : 'maršálek'} království. Rod, který začínal s jedinou tvrzí, dal zemi vítězství, na které se bude vzpomínat u každého ohně. Koruna patří jinému, ale meč, který ji drží, patří rodu ${s.dynastyName}.`,
+  magnat: (s) => `Rod ${s.dynastyName} drží víc země než kterýkoli jiný a žádný rod se mu nevyrovná mocí. ${s.ruler.name} nemusí sedět na trůnu — král bez souhlasu rodu ${s.dynastyName} nevybere daň ani nesvolá vojsko. Kronika končí na vrcholu moci.`,
   exile: (s) => `Král ztratil s rodem ${s.dynastyName} trpělivost. Panství bylo zabaveno a ${s.ruler.name} odchází s rodinou do vyhnanství.`,
 };
 
@@ -591,6 +597,8 @@ function applyBranch(state, branch, meta, outcome = 'normal') {
   applyFarmEffects(state, branch.farm, notes); // grain and animals of the peasant's farm
   applyInjuryEffects(state, branch, notes); // wounds, cures and wooden legs
   applyPrivilegeEffects(state, branch, notes); // rights granted, lost or kept (privileges.js)
+  applyEconomyEffects(state, branch.economy, notes);
+  applyCareerEffects(state, branch, notes); // the noble's road, generals, the banner (career.js) // the times, the debts, the taxes (economy.js)
   if (branch.ambition) {
     const a = startAmbition(state, branch.ambition);
     if (a) notes.push({ text: `Ambice: ${a.name} (do ${a.years} let)`, tone: 'pos' });
@@ -656,6 +664,7 @@ const ARC_START_AFTER = 24; // seasons as a great lord before the king falls (si
 function processThroneArc(state) {
   const k = state.king;
   if (state.scenario !== 'slechtic' || state.ruler.statusTier < 4 || !k || !k.alive) return;
+  if (pathOf(state) === 'general' || pathOf(state) === 'magnate') return; // the house serves the crown or gathers land, it does not reach for it (career.js)
   state.milestones = state.milestones || {};
   if (state.milestones.tier4 === undefined) state.milestones.tier4 = state.turn; // a save from before this storyline
   // a new king (the old one died, the claim failed) starts the clock again
@@ -951,6 +960,12 @@ export function rollParts(state, choice) {
   // a capable adviser helps in their own field
   const helper = (role) => `Schopn${state[role].gender === 'female' ? 'á' : 'ý'} ${roleLabel(role, state[role].gender, state.scenario, state.flags).toLowerCase()}`;
   if (choice.resourceKey === 'army' && capable(state, 'marshal')) add(helper('marshal'), 6);
+  // the lead general and an ally's riders in every fight of the story (career.js)
+  if ((choice.resourceKey === 'army' || choice.armyRoll) && state.scenario !== 'sedlak') {
+    const g = leadGeneral(state);
+    if (g) add(`${g.gender === 'female' ? 'Vojevůdkyně' : 'Vojevůdce'} ${g.name}`, generalEdge(state) * 100);
+    add('Spojenecká korouhev', pactWarEdge(state) * 100);
+  }
   if (choice.traitKey === 'intelligence' && capable(state, 'spymaster')) add(helper('spymaster'), 6);
   if (choice.traitKey === 'eloquence' && capable(state, 'spouse')) add(helper('spouse'), 6);
   const target = 101 - Math.round(base * 100);
@@ -1168,7 +1183,8 @@ function processPeasantEconomy(state) {
   const forget = nature === 'kruty' ? state.turn % 2 === 0 || state.turn % 4 === 1 : nature === 'spravedlivy' ? state.turn % 4 === 0 : state.turn % 2 === 0;
   if (r.favor > 40 && forget) r.favor -= 1;
   driftNoble(state);
-  return { goldIncome, foodIncome };
+  const book = processEconomy(state, { taxPart: 0, gold: [{ label: 'Hospodářství', value: goldIncome }], food: [{ label: 'Pole a dobytek', value: foodIncome }] });
+  return { goldIncome: goldIncome + book.gold, foodIncome: foodIncome + book.food, news: book.news };
 }
 
 function processTurnEconomy(state) {
@@ -1188,6 +1204,31 @@ function processTurnEconomy(state) {
   const unpaid = state.resources.gold + goldIncome < 0;
   state.resources.gold = clampRes('gold', state.resources.gold + goldIncome);
   state.resources.food = clampRes('food', state.resources.food + foodIncome);
+  // the generals' wages and the banner's gifts (career.js); a banner or the magnate's finale may come up
+  const car = processCareer(state);
+  state.resources.gold = clampRes('gold', state.resources.gold + car.gold);
+  state.resources.food = clampRes('food', state.resources.food + car.food);
+  if (car.queue && !(state.eventQueue || []).includes(car.queue) && state.pendingEvent !== car.queue) queueEvent(state, car.queue);
+  // the books of the season, then what the tax policy, the debts and the times change (economy.js)
+  const taxPart = Math.round(totalWealth / goldDiv);
+  const book = processEconomy(state, {
+    taxPart,
+    gold: [
+      { label: 'Daně z krajů', value: taxPart },
+      { label: 'Kancléř', value: capable(state, 'chancellor') ? 1 : 0 },
+      { label: 'Vojsko', value: -Math.round(keep.gold) },
+      { label: 'Dvůr', value: -1 },
+      { label: 'Schopnosti', value: traitBonuses(state).gold },
+      { label: 'Postavení', value: tierBonus },
+      { label: 'Zabrané državy', value: (state.seized || []).length },
+      ...car.lines,
+    ].filter((l) => l.value),
+    food: [
+      { label: 'Úroda krajů', value: Math.round(totalWealth / foodDiv) },
+      { label: 'Vojsko', value: -Math.round(keep.food) },
+      { label: 'Roční doba', value: SEASON_FOOD[state.seasonIndex] },
+    ].filter((l) => l.value),
+  });
   // stability erodes only once the provinces are noticeably restless, and recovers under a legitimate ruler
   const held = lands.length || 1;
   const avgUnrest = totalUnrest / held - traitBonuses(state).calm;
@@ -1200,7 +1241,7 @@ function processTurnEconomy(state) {
   if (state.resources.food <= 5) state.resources.stability = clamp(state.resources.stability - 5);
   driftProvinces(state);
   if (isNoble(state)) driftNoble(state);
-  return { goldIncome, foodIncome, unpaid };
+  return { goldIncome: goldIncome + car.gold + book.gold, foodIncome: foodIncome + car.food + book.food, unpaid, news: [...car.news, ...book.news] };
 }
 
 // Passive weight of the ruler's traits (5 is average): strength keeps order in
@@ -1226,16 +1267,17 @@ const toward = (value, target, rate, maxStep) => {
 function driftProvinces(state) {
   const r = state.resources;
   const bonus = traitBonuses(state);
+  const tax = taxTargets(state); // low taxes calm the lands, high ones stir them (economy.js)
   const noble = isNoble(state);
   for (const p of ownProvinces(state)) {
     const built = buildingDrift(state, p.id); // churches, walls, taverns… in the province's towns
     const post = garrisonDrift(p); // the men the player posted there (troops.js)
     // a noble's villages answer to their lord, not to a claim on the throne
     const unrestBase = noble ? 34 : 45;
-    const unrestTarget = unrestBase - (r.stability - 50) * 0.6 - (p.garrison - 50) * 0.25 - (p.wealth - 50) * 0.15 + (r.food < 20 ? 20 : 0) - bonus.order - built.order - post.order;
+    const unrestTarget = unrestBase - (r.stability - 50) * 0.6 - (p.garrison - 50) * 0.25 - (p.wealth - 50) * 0.15 + (r.food < 20 ? 20 : 0) - bonus.order - built.order - post.order + tax.unrest;
     p.unrest = clamp(toward(p.unrest, unrestTarget, 0.2, 4) + randInt(-3, 3));
     const standing = noble ? 55 + (r.stability - 50) * 0.4 + (r.prestige - 50) * 0.2 : 45 + (r.legitimacy - 50) * 0.7 + (r.prestige - 50) * 0.2;
-    const loyaltyTarget = standing - Math.max(0, p.unrest - 50) * 0.4 + bonus.loyalty + built.loyalty + post.loyalty;
+    const loyaltyTarget = standing - Math.max(0, p.unrest - 50) * 0.4 + bonus.loyalty + built.loyalty + post.loyalty + tax.loyalty;
     p.loyalty = clamp(toward(p.loyalty, loyaltyTarget, 0.15, 3) + randInt(-2, 2));
   }
   // fame and legitimacy fade unless renewed; faith settles back toward custom
@@ -1581,6 +1623,7 @@ function processRegencyScenes(state) {
 // Advances one round (season). Returns { turnSummary, event, successionOccurred, gameOver }.
 export function advanceTurn(state) {
   ensureCourtData(state);
+  ensureEconomy(state);
   if (housesNeedMending(state)) ensureHouses(state); // houses added since the save was made
   state.turn += 1;
   state.seasonIndex = state.turn % SEASONS.length;
@@ -1596,6 +1639,13 @@ export function advanceTurn(state) {
   if (crowns) state.resources.gold = clampRes('gold', state.resources.gold + crowns);
   const goldIncome = economy.goldIncome + built.gold + crowns + farm.gold + priv.gold;
   const foodIncome = economy.foodIncome + built.food + farm.food + priv.food;
+  // the rest of the season's books (economy.js keeps the ledger the treasury panel shows)
+  const ledger = state.economy && state.economy.ledger;
+  if (ledger && ledger.turn === state.turn) {
+    const more = (list, rows) => rows.forEach(([label, value]) => { if (value) list.push({ label, value }); });
+    more(ledger.gold, [['Stavby ve městech', built.gold], ['Statek', farm.gold], ['Práva a úřady', priv.gold], ['Cizí koruny', crowns]]);
+    more(ledger.food, [['Stavby ve městech', built.food], ['Statek', farm.food], ['Práva a úřady', priv.food]]);
+  }
   let successionOccurred = false;
   let deathCheckText = '';
 
@@ -1627,7 +1677,7 @@ export function advanceTurn(state) {
   if (!isPeasant(state) && state.resources.stability < 28 && state.resources.stability >= 20) worldNews.push('V zemi se bouří nevole. Bez pevné ruky se kraje začnou vymykat z moci.');
   const ambitionNews = processAmbition(state);
   updateGoldenAgeStreak(state);
-  const tradeNews = [...troopNews, ...familyNews, ...wounds.news, ...worldNews, ...ambitionNews, ...built.news, ...farm.news, ...priv.news, ...processTrade(state)];
+  const tradeNews = [...troopNews, ...familyNews, ...wounds.news, ...worldNews, ...ambitionNews, ...built.news, ...farm.news, ...priv.news, ...(economy.news || []), ...processTrade(state)];
 
   const seasonLabel = SEASONS[state.seasonIndex];
   const [goldWord, foodWord] = isPeasant(state) ? ['grošů', 'zásob'] : ['zlata', 'jídla'];

@@ -1,3 +1,5 @@
+import { renderTreasuryPanel } from './panels.js';
+import { setTax, takeLoan, repayLoan } from './economy.js';
 import { createNewGame, promote, saveGame, listSaves, loadGame, loadMostRecentSave, deleteSave, loadSettings, saveSettings } from './state.js';
 import { advanceTurn, resolveChoice, resolveRouteChoice, checkEndConditions, pickNextEvent, queueEvent } from './engine.js';
 import { doHouseAction } from './houses.js';
@@ -42,6 +44,7 @@ function refreshAllPanels(bumpedTrait = null) {
   renderCourtPanel(currentState);
   renderChroniclePanel(currentState);
   renderHousesPanel(currentState);
+  renderTreasuryPanel(currentState);
   renderAmbitionBar(currentState);
   renderWarBar(currentState);
   renderContractBar(currentState);
@@ -371,6 +374,7 @@ function wireActions() {
       }
       if (panel === 'court') renderCourtPanel(currentState);
       if (panel === 'houses') renderHousesPanel(currentState);
+      if (panel === 'treasury') renderTreasuryPanel(currentState);
       if (panel === 'chronicle') renderChroniclePanel(currentState);
       openPanel(panel);
     });
@@ -385,6 +389,20 @@ function wireActions() {
     if (res.ok) saveGame(currentState);
     refreshAllPanels();
     toast(res.text);
+  });
+
+  // the treasury (Pokladna): taxes, loans, repayments (economy.js)
+  document.getElementById('treasury-body').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn || btn.disabled || !currentState) return;
+    const d = btn.dataset;
+    const res = d.act === 'tax' ? setTax(currentState, d.key)
+      : d.act === 'loan' ? takeLoan(currentState, d.key, Number(d.amount))
+        : d.act === 'repay' ? repayLoan(currentState, Number(d.id)) : null;
+    if (!res) return;
+    if (!res.error) saveGame(currentState);
+    refreshAllPanels();
+    toast(res.error || res.message);
   });
 
   // court cards (Dvůr) and family in the character sheet open the person detail

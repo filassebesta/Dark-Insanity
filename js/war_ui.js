@@ -12,6 +12,7 @@ import {
 } from './troops.js';
 import { presetCorps, SIZES } from './war.js';
 import { esc } from './ui.js';
+import { ensureGenerals, refreshCandidates, maxGenerals, hireCost, hireGeneral, dismissGeneral, setLead, leadGeneral, GENERAL_TRAITS } from './career.js';
 
 const TAGS = {
   spear: ['odolní proti jízdě', 'levní'],
@@ -27,7 +28,7 @@ const ico = (k) => `<span class="rc-ico">${TROOP_ICONS[k]}</span>`;
 
 export function warTabsHtml(form) {
   const tab = (id, label) => `<button class="rc-tab${form.tab === id ? ' on' : ''}" data-war-tab="${id}">${label}</button>`;
-  return `<div class="rc-tabs" role="tablist">${tab('campaign', 'Tažení')}${tab('army', 'Vojsko')}${tab('garrison', 'Posádky')}</div>`;
+  return `<div class="rc-tabs" role="tablist">${tab('campaign', 'Tažení')}${tab('army', 'Vojsko')}${tab('garrison', 'Posádky')}${tab('generals', 'Vojevůdci')}</div>`;
 }
 
 // ---------- the roll of troops and recruiting ----------
@@ -162,6 +163,14 @@ export function garrisonTabHtml(state, form) {
 export function handleWarUi(t, state, form) {
   const tab = t.closest('[data-war-tab]');
   if (tab) { form.tab = tab.dataset.warTab; return {}; }
+  const gen = t.closest('[data-gen]');
+  if (gen) {
+    if (gen.disabled) return {};
+    const [act, id] = gen.dataset.gen.split(':');
+    const res = act === 'hire' ? hireGeneral(state, Number(id)) : act === 'dismiss' ? dismissGeneral(state, Number(id)) : setLead(state, Number(id));
+    if (!res.error && form.leader === 'general' && !leadGeneral(state)) form.leader = 'marshal';
+    return { ...res, changed: !res.error };
+  }
   const step = t.closest('[data-rc-step]');
   if (step) {
     const [k, d] = step.dataset.rcStep.split(':');
@@ -209,3 +218,39 @@ export function handleWarUi(t, state, form) {
   return null;
 }
 
+
+// ---------- generals (career.js) ----------
+
+function generalCard(state, g, hired) {
+  const tr = GENERAL_TRAITS[g.trait];
+  const f = g.gender === 'female';
+  const stars = '●'.repeat(Math.round(g.skill / 2)) + '○'.repeat(5 - Math.round(g.skill / 2));
+  const lead = hired && g.lead;
+  const fielded = lead && state.war && state.war.leader === 'general';
+  const buttons = hired
+    ? `${lead ? `<span class="gen-lead">${fielded ? 'Vede vojsko v poli' : 'Vrchní velitel'}</span>` : `<button class="trade-mini" data-gen="lead:${g.id}"${state.war && state.war.leader === 'general' ? ' disabled' : ''}>Svěřit vrchní velení</button>`}
+       <button class="trade-mini" data-gen="dismiss:${g.id}"${fielded ? ' disabled' : ''}>Propustit</button>`
+    : `<button class="trade-mini" data-gen="hire:${g.id}"${state.resources.gold < hireCost(g) ? ' disabled' : ''}>Najmout za ${hireCost(g)} zlata</button>`;
+  return `<div class="gen-card${lead ? ' lead' : ''}">
+    <div class="gen-head"><b>${esc(g.name)}</b><span>${g.age} let · ${esc(g.origin)}</span></div>
+    <div class="gen-stats"><span title="Umění války ${g.skill}/10">Umění války <i>${stars}</i></span><span>Věrnost ${g.loyalty}</span><span>Žold ${g.wage}/obd.</span>${hired && (g.wins || g.losses) ? `<span>Tažení ${g.wins}:${g.losses}</span>` : ''}</div>
+    <p class="gen-trait"><b>${esc(tr.label)}.</b> ${esc(tr.text)}</p>
+    <div class="gen-actions">${buttons}</div>
+  </div>`;
+}
+
+export function generalsTabHtml(state) {
+  const G = ensureGenerals(state);
+  refreshCandidates(state);
+  const max = maxGenerals(state);
+  const hired = G.list.map((g) => generalCard(state, g, true)).join('') || '<p class="map-desc">Rod zatím nemá žádného vojevůdce. Vojsko vede maršálek nebo pán sám.</p>';
+  const full = G.list.length >= max;
+  const cands = G.candidates.map((g) => generalCard(state, g, false)).join('');
+  return `<span class="panel-overline">Velení</span>
+    <h3 class="panel-title">Vojevůdci</h3>
+    <p class="map-desc">Vojevůdce může vést tažení místo maršálka. Dobrý zvedá šance v bitvách i v příběhu, z vítězství se učí, z porážky se nemusí vrátit. Každé období bere žold.</p>
+    <h4 class="map-sub">Ve službách rodu · ${G.list.length}/${max}</h4>
+    ${hired}
+    <h4 class="map-sub">Hledají pána · letos</h4>
+    ${full ? `<p class="map-desc">Víc vojevůdců si rod teď nemůže dovolit${state.scenario === 'slechtic' ? ' — s vyšším postavením nebo hodností jich uživí víc' : ''}.</p>` : cands || '<p class="map-desc">Letos nikdo nepřijel. Noví zájemci se ukážou na jaře.</p>'}`;
+}
