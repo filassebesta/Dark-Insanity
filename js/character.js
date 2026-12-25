@@ -15,7 +15,6 @@ import { fighterOf } from './combat.js';
 import { privilegeOverview, MAX_PRIVILEGES } from './privileges.js';
 
 const TIER_SLUGS = [null, 'peasant', 'freeman', 'minor_noble', 'noble', 'king', 'emperor'];
-const OLD_AGE = 55;
 
 const TRAIT_TEXT = {
   strength: 'Rozhoduje v boji, při zastrašování a tam, kde je třeba ukázat pěst.',
@@ -29,15 +28,33 @@ const ROLE_LABEL = {
   spouse: (g) => (g === 'male' ? 'Manžel' : 'Manželka'),
 };
 
+// Three faces per rank as the ruler ages (docs/obrazky-vek.md): young (up to 29), mature (30–49), old (50+).
+// The mature face is the plain file (ruler_<rank>_<gender>.jpg); the others carry a suffix.
+export const AGE_STAGES = [
+  { key: 'young', from: 0 },
+  { key: 'mature', from: 30 },
+  { key: 'old', from: 50 },
+];
+
+/** 'young' | 'mature' | 'old' for an age in years. */
+export function ageStage(age) {
+  let stage = AGE_STAGES[0].key;
+  for (const s of AGE_STAGES) if ((age ?? 0) >= s.from) stage = s.key;
+  return stage;
+}
+
 /** Ordered list of portrait files to try for the ruler; the caller falls back to an initial. */
 export function rulerPortraitCandidates(ruler) {
   const slug = TIER_SLUGS[ruler.statusTier] || 'king';
   const g = ruler.gender === 'female' ? 'female' : 'male';
   const base = `assets/portraits/ruler_${slug}_${g}`;
-  const young = [`${base}.jpg`, `${base}.png`];
+  const stage = ageStage(ruler.age);
+  // the face for this age first, then the mature face of the same rank (which every rank has)
+  const suffixes = stage === 'mature' ? [''] : [`_${stage}`, ''];
+  const own = suffixes.flatMap((s) => [`${base}${s}.jpg`, `${base}${s}.png`]);
   // an emperor without a portrait of his own wears the king's
   const king = slug === 'emperor' ? rulerPortraitCandidates({ ...ruler, statusTier: 5 }) : [];
-  return [...(ruler.age >= OLD_AGE ? [`${base}_old.jpg`, `${base}_old.png`, ...young] : young), ...king];
+  return [...own, ...king];
 }
 
 /** <img> that walks through candidate URLs and finally hides itself, revealing the initial underneath. */
@@ -264,7 +281,7 @@ export function renderCharacterSheet(state) {
         ${portraitImg(rulerPortraitCandidates(r), r.name, 'cs-portrait-img')}
         <div class="cs-aging"></div>
       </div>
-      <p class="cs-portrait-note">${r.age >= OLD_AGE ? (state.scenario === 'sedlak' ? 'Léta práce se do tváře vepsala.' : 'Léta vlády se do tváře vepsala.') : state.scenario === 'slechtic' ? `Portrét ${r.gender === 'female' ? 'paní' : 'pána'} rodu ${esc(state.dynastyName)}.` : state.scenario === 'sedlak' ? `${r.gender === 'female' ? 'Hospodyně' : 'Hospodář'} z Lipnice.` : 'Portrét z doby nástupu na trůn.'}</p>
+      <p class="cs-portrait-note">${ageStage(r.age) === 'old' ? (state.scenario === 'sedlak' ? 'Léta práce se do tváře vepsala.' : 'Léta vlády se do tváře vepsala.') : state.scenario === 'slechtic' ? `Portrét ${r.gender === 'female' ? 'paní' : 'pána'} rodu ${esc(state.dynastyName)}.` : state.scenario === 'sedlak' ? `${r.gender === 'female' ? 'Hospodyně' : 'Hospodář'} z Lipnice.` : (ageStage(r.age) === 'young' ? 'Portrét z mladých let.' : 'Portrét z doby nástupu na trůn.')}</p>
     </div>
     <div class="cs-info">
       <span class="panel-overline">${esc(title)} · ${state.generation}. generace</span>
